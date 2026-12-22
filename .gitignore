@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+__pycache__/
+*.py[cod]
+*.blend[0-9]*
+
+# npm run build 로 만드는 한 파일 판
+/런보드 서울.html

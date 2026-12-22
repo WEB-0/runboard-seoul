@@ -1,0 +1,15 @@
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kit import *
+D = os.path.join(__import__('tempfile').gettempdir(), 'runboard-seoul', 'test'); k = Kit('test')
+k.mat('ashlar', dense=1.0).box((8, 4, 3), base=True)
+k.mat('wood', srgb('#7a2a1c')).cyl(.25, 3, (3, -2.6, 0)); k.cyl(.25, 3, (-3, -2.6, 0))
+k.mat('giwa'); k.surf(lambda a, b: ((a-.5)*10, -3.2+3.2*b, 3.2+1.8*b**1.6+abs(a-.5)**3*4*(1-b)), 30, 8, uv=lambda a, b: (a*10, b*3.6)); k.surf(lambda a, b: ((.5-a)*10, 3.2-3.2*b, 3.2+1.8*b**1.6+abs(a-.5)**3*4*(1-b)), 30, 8, uv=lambda a, b: (a*10, b*3.6))
+k.mat('curtain', (.5, .7, .9), param=120).box((3, 3, 12), (8, 2, 0), base=True)
+S = Sculpt((-.6, -.5, 0), (.6, .5, 2), .02); S.cone((0, 0, .9), (0, 0, 1.45), .17, .2, k=.05); S.ball((0, 0, 1.68), (.1, .12, .13), k=.03)
+for x in (-1, 1): S.cone((x*.1, 0, .9), (x*.13, 0, .05), .09, .06, k=.04); S.cone((x*.2, 0, 1.4), (x*.4, -.1, .95), .06, .045, k=.03)
+V, F, t = S.mesh(faces=3000); k.mat('plain', (.5, .4, .25))
+with k.at((0, -6, 0)): k.raw(V, F)
+k.flood((0, -7, .2), to=(0, 0, 3), power=40); k.flood((3, -5, .2), to=(3, 0, 3), power=30)
+k.bake(ao=32, reach=4).save(os.path.join(D, 'test.png'))
+v = [((9, -16, 4), (1, 0, 2.5)), ((-6, -12, 1.6), (0, -2, 2))]
+k.preview(os.path.join(D, 'test_day.png'), v); k.preview(os.path.join(D, 'test_night.png'), v, night=True)

@@ -1,0 +1,13 @@
+{
+  "name": "runboard-seoul",
+  "version": "1.0.0",
+  "private": true,
+  "description": "롱보드를 타고 도깨비 셋과 남산에서 잠실까지 달리는 3D 내기 경주",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "build": "node tools/묶기.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  }
+}

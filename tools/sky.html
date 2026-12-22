@@ -1,0 +1,69 @@
+<!DOCTYPE html><meta charset="utf-8"><title>하늘 만들기</title><body style="margin:0;background:#111;color:#ccc;font:14px system-ui"><div id="log"></div><script type="module">
+// 해 높이마다 저녁 하늘 한 장씩을 계산한다. 대기 산란(레일리, 미, 오존, 다중 산란 근사) + 적운 + 권운. 결과는 assets/tex/sky_N.jpg 와 sky.json
+const W=4096,H=768,LOG=t=>document.getElementById('log').append(t,document.createElement('br'));
+const c=document.createElement('canvas'),g=c.getContext('webgl2');g.getExtension('EXT_color_buffer_float');g.getExtension('OES_texture_float_linear');
+const VS=`#version 300 es
+void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}`;
+const COM=`#version 300 es
+precision highp float;precision highp sampler2D;out vec4 o;
+const float PI=3.14159265,Rg=6360.,Rt=6460.;const vec3 bR=vec3(5.802,13.558,33.1)*1e-3,oz=vec3(.650,1.881,.085)*1e-3;uniform float haze;
+#define bMs (3.996e-3*haze)
+#define bMe (4.44e-3*haze)
+float ray(vec3 p,vec3 d,float R){float b=dot(p,d),c=dot(p,p)-R*R,h=b*b-c;if(h<0.)return -1.;h=sqrt(h);float a=-b-h,e=-b+h;return a>0.?a:e;}
+vec3 ext(float h,out vec3 sR,out float sM){float r=exp(-h/8.),m=exp(-h/1.2);sR=bR*r;sM=bMs*m;return sR+bMe*m+oz*max(0.,1.-abs(h-25.)/15.);}
+`;
+const prog=(fs)=>{const p=g.createProgram();for(const[t,s]of[[g.VERTEX_SHADER,VS],[g.FRAGMENT_SHADER,COM+fs]]){const h=g.createShader(t);g.shaderSource(h,s);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(h));g.attachShader(p,h)}g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw new Error(g.getProgramInfoLog(p));const u={};const n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=g.getActiveUniform(p,i);u[a.name]=g.getUniformLocation(p,a.name)}return{p,u}};
+const rt=(w,h)=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,g.RGBA32F,w,h);for(const[k,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,v);const f=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,f);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,t,0);return{t,f,w,h}};
+const vao=g.createVertexArray();g.bindVertexArray(vao);
+const LT=rt(256,128),LM=rt(48,48),OUT=rt(W,H);
+const pT=prog(`uniform vec2 sz;void main(){vec2 q=gl_FragCoord.xy/sz;float mu=q.x*2.-1.,h=q.y*q.y*(Rt-Rg);mu=sign(mu)*mu*mu;vec3 p=vec3(0,Rg+h+.001,0),d=vec3(sqrt(1.-mu*mu),mu,0);if(ray(p,d,Rg)>0.&&mu<0.){o=vec4(0);return;}float L=ray(p,d,Rt),t=0.;vec3 a=vec3(0),sR;float sM;const int N=80;for(int i=0;i<N;i++){float x=(float(i)+.5)/float(N);x*=x;float t1=L*pow(float(i+1)/float(N),2.),dt=t1-t;vec3 q=p+d*(t+dt*.5);a+=ext(length(q)-Rg,sR,sM)*dt;t=t1;}o=vec4(exp(-a),1);}`);
+const TL=`uniform sampler2D LT;vec3 trans(float h,float mu){float x=sign(mu)*sqrt(abs(mu));vec3 t=texture(LT,vec2(x*.5+.5,sqrt(clamp(h/(Rt-Rg),0.,1.)))).rgb;return t;}
+vec3 sunT(vec3 p,vec3 s){float r=length(p),mu=dot(p,s)/r;float hz=-sqrt(max(0.,1.-Rg*Rg/(r*r)));return trans(r-Rg,mu)*smoothstep(hz-.006,hz+.006,mu);}
+`;
+const pM=prog(TL+`uniform vec2 sz;void main(){vec2 q=gl_FragCoord.xy/sz;float mu=q.x*2.-1.,h=q.y*q.y*(Rt-Rg)*.6;vec3 p=vec3(0,Rg+h+.01,0),s=vec3(sqrt(1.-mu*mu),mu,0),L2=vec3(0),fms=vec3(0);const int A=8,B=8,N=24;for(int a=0;a<A;a++)for(int b=0;b<B;b++){float th=PI*2.*(float(a)+.5)/float(A),cz=1.-2.*(float(b)+.5)/float(B),sn=sqrt(1.-cz*cz);vec3 d=vec3(sn*cos(th),cz,sn*sin(th));float tg=ray(p,d,Rg),L=ray(p,d,Rt);bool hit=tg>0.&&d.y<0.;if(hit)L=tg;vec3 T=vec3(1),sR;float sM;float dt=L/float(N);for(int i=0;i<N;i++){vec3 x=p+d*dt*(float(i)+.5);vec3 e=ext(length(x)-Rg,sR,sM),sc=sR+sM,at=exp(-e*dt),S=sc*sunT(x,s)/(4.*PI);L2+=T*(S-S*at)/e;fms+=T*(sc-sc*at)/e/(4.*PI)*1.;T*=at;}if(hit)L2+=T*.25/PI*sunT(p+d*L,s)*max(0.,dot(normalize(p+d*L),s));}
+L2*=4.*PI/float(A*B);fms*=4.*PI/float(A*B);o=vec4(L2/(1.-min(fms,.95)),1);}`);
+const pS=prog(TL+`uniform sampler2D LM;uniform vec3 sun;uniform vec2 full,off;uniform float cover,glow,seed,shade;
+vec3 ms(float h,float mu){return texture(LM,vec2(mu*.5+.5,sqrt(clamp(h/((Rt-Rg)*.6),0.,1.)))).rgb;}
+float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float wor(vec3 p){vec3 i=floor(p),f=fract(p);float d=1.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){vec3 g=vec3(x,y,z),q=i+g;vec3 r=g+vec3(h3(q),h3(q+17.3),h3(q+41.7))-f;d=min(d,dot(r,r));}return 1.-sqrt(d);}
+float fb(vec3 p,int n){float a=.5,s=0.,w=0.;for(int i=0;i<n;i++){s+=a*vn(p);w+=a;p=p*2.03+vec3(7.1,3.3,5.7);a*=.5;}return s/w;}
+const float C0=2.3,C1=4.1;
+float dens(vec3 p,float hc,bool hi){float y=(hc-C0)/(C1-C0);if(y<0.||y>1.)return 0.;vec3 q=vec3(p.x,hc*1.25,p.z)+seed;float big=fb(vec3(q.xz*.034,seed),3),b=fb(q*vec3(.30,.42,.30),4)*.62+wor(q*vec3(.36,.6,.36))*.38;float cv=cover+(big-.5)*1.55;float d=b-(1.-cv)-pow(y,1.6)*.22-smoothstep(.12,0.,y)*.35;if(d<=0.)return 0.;if(hi){float e=wor(q*2.3)*.5+wor(q*5.1)*.3+vn(q*11.)*.2;d-=(1.-e)*.21*(1.-clamp(d*1.6,0.,.75));}return clamp(d*3.4,0.,1.)*1.6;}
+float hg(float c,float k){return (1.-k*k)/(4.*PI*pow(1.+k*k-2.*k*c,1.5));}
+vec3 sky(vec3 p,vec3 d,float L,out vec3 T){float c=dot(d,sun),pr=3./(16.*PI)*(1.+c*c),pm=mix(hg(c,.80),hg(c,.45),.35);T=vec3(1);vec3 S=vec3(0),sR;float sM,t=0.;const int N=64;for(int i=0;i<N;i++){float t1=L*pow(float(i+1)/float(N),2.),dt=t1-t;vec3 x=p+d*(t+dt*.5);float r=length(x),h=r-Rg;vec3 e=ext(h,sR,sM),at=exp(-e*dt);float mu=dot(x,sun)/r;vec3 q=sunT(x,sun)*(sR*pr+sM*pm)+ms(h,mu)*(sR+sM);S+=T*(q-q*at)/e;T*=at;t=t1;}return S;}
+void main(){vec2 u=(gl_FragCoord.xy+off)/full;float az=(u.x-.5)*2.*PI,t=u.y,el=radians(-2.+92.*pow(t,1.7));vec3 d=vec3(sin(az)*cos(el),sin(el),-cos(az)*cos(el));vec3 dc=normalize(vec3(d.x,max(d.y,.0035),d.z));vec3 p=vec3(0,Rg+.12,0);float L=ray(p,dc,Rt);vec3 T;vec3 col=sky(p,dc,L,T);
+ float pol=exp(-max(el,0.)/.16);vec3 city=mix(vec3(.30,.42,1.),vec3(.95,.74,.78),pol)*glow*(pol*.75+.25);col+=city;
+ float cs=dot(dc,sun),jit=h3(vec3(gl_FragCoord.xy+off,seed));
+ // 권운: 높고 얇은 결
+ {float a=ray(p,dc,Rg+8.6);vec3 x=p+dc*a;vec2 q=x.xz*.030;q=mat2(.86,.51,-.51,.86)*q;vec2 w=vec2(fb(vec3(q*1.3,seed+3.),4),fb(vec3(q*1.3+9.,seed+5.),4))-.5;float f=fb(vec3(q.x*.55+w.x*1.9,q.y*3.6+w.y*2.6,seed),6),m=fb(vec3(q*.42,seed+8.),3);float dn=smoothstep(.44,.84,f+(m-.5)*1.25)*.85;float ri=fb(vec3(q*9.+w*5.,seed+2.),4);dn*=.55+.7*ri;dn*=smoothstep(.012,.10,dc.y);vec3 lt=sunT(x,sun)*(hg(cs,.72)*.8+hg(cs,.10)*1.5)*3.4+ms(8.6,dot(normalize(x),sun))*1.5+city*.6;float fa=exp(-a/170.);col=mix(col,max(lt*.55*fa,vec3(0))+col*(1.-fa*.75),clamp(dn,0.,1.));}
+ // 적운: 층을 지나며 쌓는다
+ {float a=ray(p,dc,Rg+C0),b=ray(p,dc,Rg+C1);if(b>a&&a<150.){float far=min(b,a+34.);int N=96;float dt=(far-a)/float(N);float Tr=1.;vec3 S=vec3(0);float dm=0.,wm=0.;for(int i=0;i<96;i++){float tt=a+dt*(float(i)+jit);vec3 x=p+dc*tt;float r=length(x),hc=r-Rg,k=dens(x,hc,true);if(k>0.){float tau=0.;float st=.10;vec3 y=x;for(int j=0;j<7;j++){y+=sun*st;tau+=dens(y,length(y)-Rg,j<3)*st;st*=1.65;}vec3 sl=sunT(x,sun);float ph=mix(hg(cs,.62),hg(cs,-.12),.42);float be=exp(-tau*6.5)*ph*4.6+exp(-tau*1.7)*.10;float y01=(hc-C0)/(C1-C0);vec3 amb=ms(hc,dot(x,sun)/r)*(.75+1.25*y01)*shade+city*(1.5-y01);vec3 sc=(sl*be*2.6+amb)*k;float at=exp(-k*dt*5.);S+=Tr*sc/max(k,1e-4)*(1.-at)*.55;Tr*=at;dm+=tt*k*Tr;wm+=k*Tr;if(Tr<.01)break;}}
+  if(wm>0.){float dist=dm/wm,fa=exp(-dist/62.);float al=(1.-Tr)*smoothstep(150.,60.,a);col=mix(col,S/max(1.-Tr,1e-3)*fa+col*(1.-fa),al);}}}
+ o=vec4(col*20.,1);}`);
+const draw=(p,t,set,x=0,y=0,w=t.w,h=t.h)=>{g.bindFramebuffer(g.FRAMEBUFFER,t.f);g.viewport(x,y,w,h);g.useProgram(p.p);set(p.u);g.drawArrays(g.TRIANGLES,0,3)};
+const tex=(u,i,t)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t.t);g.uniform1i(u,i)};
+const AZ=282*Math.PI/180;
+// 해 높이(도), 구름 양, 도시 불빛, 화면 노출
+const ST=[{el:9.5,cover:.40,glow:0,shade:1},{el:3.4,cover:.41,glow:0,shade:1},{el:-1.1,cover:.41,glow:.00004,shade:.8},{el:-4.6,cover:.40,glow:.00012,shade:.55},{el:-11,cover:.38,glow:.00042,shade:.5}];
+const only=new URLSearchParams(location.search).get('n');
+const yOf=v=>Math.pow(v,1/1.7);
+async function run(){const J=[];
+  for(let n=0;n<ST.length;n++){const s=ST[n],e=s.el*Math.PI/180,sun=[Math.sin(AZ)*Math.cos(e),Math.sin(e),-Math.cos(AZ)*Math.cos(e)],hz=2.6;if(only!==null&&+only!==n)continue;const t0=performance.now();
+    draw(pT,LT,u=>{g.uniform2f(u.sz,256,128);g.uniform1f(u.haze,hz)});draw(pM,LM,u=>{g.uniform2f(u.sz,48,48);tex(u.LT,0,LT);g.uniform1f(u.haze,hz)});
+    for(let y=0;y<H;y+=128)for(let x=0;x<W;x+=256){draw(pS,OUT,u=>{tex(u.LT,0,LT);tex(u.LM,1,LM);g.uniform3f(u.sun,...sun);g.uniform2f(u.full,W,H);g.uniform2f(u.off,0,0);g.uniform1f(u.haze,hz);g.uniform1f(u.cover,s.cover);g.uniform1f(u.glow,s.glow);g.uniform1f(u.shade,s.shade);g.uniform1f(u.seed,11.7)},x,y,256,128);if(x%1024===768){g.finish();await new Promise(r=>setTimeout(r))}}
+    const f=new Float32Array(W*H*4);g.bindFramebuffer(g.FRAMEBUFFER,OUT.f);g.readPixels(0,0,W,H,g.RGBA,g.FLOAT,f);
+    // 구면 조화(9개)와 지평선 색, 해빛 색
+    const sh=Array.from({length:9},()=>[0,0,0]),SZ=16,hor=Array.from({length:36},()=>[0,0,0,0]);let wt=0;
+    for(let y=2;y<H;y+=4){const t=(y+.5)/H,el=(-2+92*Math.pow(t,1.7))*Math.PI/180,de=92*1.7*Math.pow(t,.7)*4/H*Math.PI/180;if(el<0)continue;for(let x=4;x<W;x+=8){const az=((x+.5)/W-.5)*2*Math.PI,d=[Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)],w=Math.cos(el)*de*(8/W*2*Math.PI),i=(y*W+x)*4,B=[.282095,.488603*d[1],.488603*d[2],.488603*d[0],1.092548*d[0]*d[1],1.092548*d[1]*d[2],.315392*(3*d[2]*d[2]-1),1.092548*d[0]*d[2],.546274*(d[0]*d[0]-d[1]*d[1])];for(let k=0;k<9;k++)for(let c=0;c<3;c++)sh[k][c]+=B[k]*f[i+c]*w;if(el<.14&&el>.015){const b=Math.floor((x/W)*36)%36;for(let c=0;c<3;c++)hor[b][c]+=f[i+c];hor[b][3]++}}}
+    for(const b of hor){for(let c=0;c<3;c++)b[c]=+(b[c]/b[3]).toFixed(4);b.length=3}
+    // 해빛: 땅에서 본 투과율
+    const px=new Float32Array(4),mu=Math.sin(e),xx=Math.sign(mu)*Math.sqrt(Math.abs(mu));g.bindFramebuffer(g.FRAMEBUFFER,LT.f);g.readPixels(Math.floor((xx*.5+.5)*256),4,1,1,g.RGBA,g.FLOAT,px);
+    let mx=0;const lum=[];for(let i=0;i<f.length;i+=64)lum.push(f[i]*.3+f[i+1]*.6+f[i+2]*.1);lum.sort((a,b)=>a-b);const p99=lum[Math.floor(lum.length*.995)],scale=Math.max(p99*1.05,1e-3);
+    const im=new ImageData(W,H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,j=((H-1-y)*W+x)*4;for(let c=0;c<3;c++)im.data[j+c]=Math.min(255,Math.sqrt(Math.min(1,f[i+c]/scale))*255+Math.random());im.data[j+3]=255}
+    const cv=new OffscreenCanvas(W,H);cv.getContext('2d').putImageData(im,0,0);const b=await cv.convertToBlob({type:'image/jpeg',quality:.86});await fetch('/save?to=assets/tex/sky_'+n+'.jpg',{method:'POST',body:b});
+    J[n]={el:s.el,az:282,scale:+scale.toFixed(5),sunT:[...px.slice(0,3)].map(v=>+v.toFixed(5)),sh:sh.map(a=>a.map(v=>+v.toFixed(5))),hor,med:+lum[lum.length>>1].toFixed(5)};
+    LOG(`${n}: 해 ${s.el}도, 최대 ${scale.toFixed(3)}, 중앙값 ${J[n].med}, 해빛 ${J[n].sunT}, ${(b.size/1024).toFixed(0)} KB, ${((performance.now()-t0)/1000).toFixed(1)}초`);const i=new Image();i.src=URL.createObjectURL(b);i.style.cssText='width:100%;display:block';document.body.append(i)}
+  if(only===null)await fetch('/save?to=assets/tex/sky.json',{method:'POST',body:JSON.stringify(J)});LOG('끝');window.DONE=true}
+run().catch(e=>{LOG('오류 '+e.message);window.DONE='오류'});
+</script>
