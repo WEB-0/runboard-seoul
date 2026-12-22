@@ -1,3 +1,4 @@
+import {en,tr as translate,language,ordinal} from './lang.js';
 // 런보드 서울의 뼈대: 불러오기, 첫 화면의 시연, 도깨비 셋과의 경주, 홍살문 탈락, 결승. 카메라와 빛도 여기서 옮긴다
 import {T,U,setSky,skyMesh,Shadows,Post} from './engine.js';
 import * as R from './route.js';
@@ -18,9 +19,9 @@ const ui=new UI(),snd=new Sound(),coarse=matchMedia('(pointer:coarse)').matches;
 const fail=t=>{$('load').hidden=false;$('load').classList.remove('off');ui.load(0,t)};
 
 // ---------- 화면 준비
-let r;try{r=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'})}catch(e){fail('이 브라우저에서는 3차원 화면을 열 수 없습니다. 크롬이나 사파리 최신판으로 열어 주세요.');throw e}
+let r;try{r=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'})}catch(e){fail(en?'WebGL unavailable. Try a recent Chrome or Safari.':'이 브라우저에서는 3차원 화면을 열 수 없습니다. 크롬이나 사파리 최신판으로 열어 주세요.');throw e}
 r.outputColorSpace=T.LinearSRGBColorSpace;r.toneMapping=T.NoToneMapping;r.info.autoReset=false;
-cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('그래픽 연결이 끊겼습니다. 새로 고침해 주세요.')});
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fail(en?'Graphics connection lost. Please reload.':'그래픽 연결이 끊겼습니다. 새로 고침해 주세요.')});
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(66,1,.08,14000),post=new Post(r),sh=new Shadows(r),F=post.fin.uniforms;
 // 기기 성능에 맞춰 그리는 크기를 스스로 고른다
 const RES={k:1,n:0,buf:[],bad:9,wait:0};
@@ -37,7 +38,7 @@ const MU=(gy,pad,bass,drum,mel,kk,lp=9500)=>({gy,pad,bass,drum,mel,kk,lp});
 const MUS={title:MU(.8,.9,.4,0,0,0,5200),namsan:MU(.9,.3,.75,.75,0,0),huam:MU(.9,.3,.8,.85,0,0),sungnye:MU(.9,.2,.85,.95,.5,0),sejong:MU(.8,.2,.9,1,.95,.35),gwanghwamun:MU(.9,.2,.85,1,.9,.3),yulgok:MU(1,.4,.75,.75,0,0),jongno:MU(.9,.2,.95,1,.6,.55),tunnel:MU(.6,.5,.9,.85,0,0,620),river:MU(.8,.4,.9,1,1,.3),yeouido:MU(1,.6,.75,.75,.7,0),towers:MU(.85,.2,.95,1,.5,.5),jamsil:MU(.9,.3,1,1,1,.7),end:MU(1,.9,.5,.4,.8,0)};
 
 let W,pet,me,tr,dec,skid,puff,fw,inp,th,fl;const rv=[];   // rv 도깨비 셋. out 이면 떨어진 것이다
-const alive=()=>rv.filter(q=>!q.out),NAME=q=>GOBLINS[q.i].name;
+const alive=()=>rv.filter(q=>!q.out),NAME=q=>translate(GOBLINS[q.i].name);
 const S={mode:'load',from:0,time:0,pts:0,mul:1,ch:0,slide:0,near:0,falls:0,top:0,seg:0,fade:0,cut:null,slow:0,card:0,T:0,n:0,den:0,shot:0,shotT:0,auto:Q.has('auto'),fin:0,boom:0,fire:0,hold:0,gi:0,rank:1,rc:0,ru:0,coins:0,roofs:0,turns:0,poofs:0,out:false};
 const keep=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('dokkaebi.'+k));localStorage.setItem('dokkaebi.'+k,JSON.stringify(v))}catch(e){return null}};
 // 모은 엽전, 가진 판, 찾은 해치는 이 브라우저에 남는다
@@ -87,26 +88,26 @@ const say=(q,k,ms=1700)=>{if(!q||q.out)return;q.say=pick(SAY[k]);q.sayT=ms/1000}
 // 차가 펑 하고 엽전으로 바뀐다
 const poofCar=(c,n=10)=>{c.dead=1;S.poofs++;const p=V(c.x,c.y,c.z);if(!c.x&&!c.z)return;for(let i=0;i<13;i++){const a=Math.random()*6.283,k=1+Math.random()*3.5;puff.smoke(V(p.x+Math.cos(a)*1.1,p.y+.3+Math.random()*1.3,p.z+Math.sin(a)*1.1),V(Math.cos(a)*k+me.fwd.x*me.v*.35,1+Math.random()*2.4,Math.sin(a)*k+me.fwd.z*me.v*.35),{a:.62,r:.55,g:1.9+Math.random(),l:.55+Math.random()*.4})}for(let i=0;i<5;i++)fl.spawn(V(p.x+(Math.random()-.5)*2,p.y+.2,p.z+(Math.random()-.5)*2),V(me.fwd.x*me.v*.5,2.5+Math.random()*2,me.fwd.z*me.v*.5),{l:.55,r:.8,c:[1,.62,.14],a:1.1});th.burst(p,me.fwd.clone().multiplyScalar(me.v),n);snd.poof()};
 const events=(e,d)=>{const live=S.mode==='ride'&&!me.done;switch(e){
-  case'near':if(!live)break;S.near++;add(d.opp?400:200,`${d.opp?'마주 오는 ':''}${WITH[d.c.k]} 스치기`);bump();heat(d.opp?.25:.16);snd.chime(S.mul-1);C.shake=Math.max(C.shake,.25);break;
-  case'over':if(live){add(300,`${WITH[d.k]} 뛰어넘기`);bump();heat(.14);snd.chime(S.mul-1)}break;
-  case'roof':S.rc++;S.roofs++;C.shake=Math.max(C.shake,.35);snd.roof(S.rc);if(live){add(300*S.rc,S.rc>1?`지붕 딛기 ${S.rc}번째`:'지붕 딛기','hot');bump();heat(.18)}break;
+  case'near':if(!live)break;S.near++;add(d.opp?400:200,(en?d.opp?'Oncoming near miss':'Near miss':`${d.opp?'마주 오는 ':''}${WITH[d.c.k]} 스치기`));bump();heat(d.opp?.25:.16);snd.chime(S.mul-1);C.shake=Math.max(C.shake,.25);break;
+  case'over':if(live){add(300,(en?`${translate(WITH[d.k])} jump`:`${WITH[d.k]} 뛰어넘기`));bump();heat(.14);snd.chime(S.mul-1)}break;
+  case'roof':S.rc++;S.roofs++;C.shake=Math.max(C.shake,.35);snd.roof(S.rc);if(live){add(300*S.rc,S.rc>1?(en?`Roof bounce ×${S.rc}`:`지붕 딛기 ${S.rc}번째`):'지붕 딛기','hot');bump();heat(.18)}break;
   case'jump':if(S.mode!=='title')snd.jump();break;case'ramp':if(S.mode!=='title')snd.ramp();C.shake=Math.max(C.shake,.3);break;
   case'turn':if(live){S.turns++;add(200*d,TURN[Math.min(d,5)-1],'hot');bump();heat(.12);snd.turn(d)}break;
   case'land':S.rc=0;if(S.mode!=='title')snd.land(clamp(d.v/16,0,1));C.shake=Math.max(C.shake,Math.min(.8,d.v*.045));for(let i=0;i<(d.big?8:3);i++)puff.smoke(me.pos,V((Math.random()-.5)*4+me.fwd.x*me.v*.4,.5,(Math.random()-.5)*4+me.fwd.z*me.v*.4),{a:.22,r:.12,g:1.1,l:.5});break;
-  case'smash':poofCar(d);if(live){add(200,`${WITH[d.k]}${d.k==='truck'?'이':'가'} 엽전으로`,'hot');S.ch=Math.max(S.ch,2)}C.shake=Math.max(C.shake,.6);break;
+  case'smash':poofCar(d);if(live){add(200,(en?'Turned to gold!':`${WITH[d.k]}${d.k==='truck'?'이':'가'} 엽전으로`),'hot');S.ch=Math.max(S.ch,2)}C.shake=Math.max(C.shake,.6);break;
   case'through':if(live){gain(150);snd.chime(2)}break;
   case'lid':snd.lidhit();C.shake=1;if(live){if(me.boost>0||me.ghost>0)add(200,'솥뚜껑 날리기');else{lose();ui.note('솥뚜껑에 걸렸습니다','','bad')}}break;
   case'lidover':if(live){add(300,'솥뚜껑 넘기');bump()}break;
   case'scrape':snd.scrape(clamp(d/5,0,1));C.shake=Math.max(C.shake,Math.min(1,d*.2));sparks(d);if(live&&d>2.4&&S.mul>1&&me.boost<=0){lose();ui.note('난간에 긁혔습니다','','bad')}break;
-  case'crash':if(G.log)G.log.push([me.s|0,+me.u.toFixed(1),d.v*3.6|0,d.c?d.c.k+(d.c.dir>0?'+':'-')+(d.c.v*3.6|0)+' u'+d.c.u.toFixed(1):'벽',+me.th.toFixed(2),+me.sl.toFixed(2)]);snd.crash(!!d.c);C.shake=1.4;S.slow=.4;S.rc=0;if(live){S.falls++;lose();ui.note(d.c?`${WITH[d.c.k]}에 부딪혔습니다`:'난간에 부딪혔습니다','','bad',1500);const q=alive().filter(q=>Math.abs(q.s-me.s)<50)[0];say(q,'crash')}break;
+  case'crash':if(G.log)G.log.push([me.s|0,+me.u.toFixed(1),d.v*3.6|0,d.c?d.c.k+(d.c.dir>0?'+':'-')+(d.c.v*3.6|0)+' u'+d.c.u.toFixed(1):'벽',+me.th.toFixed(2),+me.sl.toFixed(2)]);snd.crash(!!d.c);C.shake=1.4;S.slow=.4;S.rc=0;if(live){S.falls++;lose();ui.note(d.c?(en?`${translate(WITH[d.c.k])} collision`:`${WITH[d.c.k]}에 부딪혔습니다`):'난간에 부딪혔습니다','','bad',1500);const q=alive().filter(q=>Math.abs(q.s-me.s)<50)[0];say(q,'crash')}break;
   case'thud':snd.thud(d);break;case'up':tr.room(me.s);break;case'tap':if(S.T-(S.tapT||-9)>.5){snd.thud(clamp(d*.5,1.5,4));snd.scrape(.3);if(live&&S.mul>1){lose();ui.note('차에 닿았습니다','','bad')}}S.tapT=S.T;C.shake=Math.max(C.shake,.5);break;case'joint':if(S.mode!=='title')snd.joint(me.v);break}};
 // 길에서 주운 것
 const found=(e,d)=>{const live=S.mode==='ride'&&!me.done;if(!live)return;
   if(e==='coin'){S.coins++;gain(10);heat(.004);snd.coin(d)}else if(e==='fire'){heat(.18);snd.fire(Math.floor(S.fire*3)%6);for(let i=0;i<4;i++)fl.spawn(me.pos.clone().add(V((Math.random()-.5)*.6,.3+Math.random()*.6,(Math.random()-.5)*.6)),me.fwd.clone().multiplyScalar(me.v*.9).add(V(0,2,0)),{l:.35,r:.34,c:[.1,.42,1]})}
-  else if(e==='haechi'){bag.hae=[...new Set([...bag.hae,d])];keep('hae',bag.hae);snd.haechi();add(5000,`해치를 찾았습니다 ${bag.hae.length} / 7`,'hot');S.found=(S.found||0)+1}
+  else if(e==='haechi'){bag.hae=[...new Set([...bag.hae,d])];keep('hae',bag.hae);snd.haechi();add(5000,(en?`Haechi found ${bag.hae.length} / 7`:`해치를 찾았습니다 ${bag.hae.length} / 7`),'hot');S.found=(S.found||0)+1}
   else if(e==='item'){snd.item(d);if(d==='h'){me.ghost=7.5;ui.note(IT.h,'차를 그대로 지나갑니다','hot',1700)}
     else if(d==='b'){ui.note('금 나와라, 뚝딱!','','hot',1500);const L=tr.cars.filter(c=>c.s>me.s-4&&c.s<me.s+125&&!c.dead).sort((a,b)=>a.s-b.s).slice(0,12);S.zap=L.map((c,i)=>[S.T+.12+i*.075,c])}
-    else{const L=alive(),q=L.filter(q=>q.s>me.s).sort((a,b)=>a.s-b.s)[0]||L.sort((a,b)=>b.s-a.s)[0];if(q){q.eat=3.8;q.boost=0;say(q,'muk',3400);ui.note('메밀묵이다!',`${NAME(q)}가 먹느라 멈췄습니다`,'hot',1800)}}}};
+    else{const L=alive(),q=L.filter(q=>q.s>me.s).sort((a,b)=>a.s-b.s)[0]||L.sort((a,b)=>b.s-a.s)[0];if(q){q.eat=3.8;q.boost=0;say(q,'muk',3400);ui.note('메밀묵이다!',(en?`${NAME(q)} stopped for a snack`:`${NAME(q)}가 먹느라 멈췄습니다`),'hot',1800)}}}};
 const rush=()=>{if(S.mode!=='ride'||me.done||me.down>0||S.hold>0)return;if(S.fire<1){if(S.T-(S.rt||-9)>1.2&&me.boost<=0){S.rt=S.T;ui.note('도깨비불이 모자랍니다','','',700)}return}S.fire-=1;me.boost=Math.max(me.boost,0)+(bag.board==='gold'?4.2:3.0);me.v=Math.max(me.v,Math.min(34,me.v+6));C.shake=.5;snd.rush();ui.note('질주!','','hot',700)};
 const wp=V();const sparks=k=>{const m=me;if(!m.r.base)return;for(let i=0;i<10+k*4;i++){wp.set((Math.random()-.5)*.2,.04,(Math.random()-.5)*.7).applyMatrix4(m.r.base);puff.spark(wp,m.fwd.clone().multiplyScalar(m.v*.7).add(V((Math.random()-.5)*3,Math.random()*2.4,(Math.random()-.5)*3)),.25+Math.random()*.3)}};
 // 미끄러질 때: 바퀴 자국, 연기, 장갑에서 튀는 불티
@@ -134,10 +135,15 @@ const pause=b=>{if(b&&S.mode==='ride'){S.mode='pause';ui.mode('pause');snd.pause
 // 지금 자리에서 가장 가까운 앞 구간
 const here=()=>{let k=S.from;STOPS.forEach((q,i)=>{if(me.s>=q[2]-6)k=Math.max(k,i)});return k};
 const sums=(t0)=>[['걸린 시간',mmss(S.time),t0],['주운 엽전',S.coins+'닢'],['지붕 딛기',S.roofs+'번'],['공중돌기',S.turns+'바퀴'],['스친 차',S.near+'대'],['엽전이 된 차',S.poofs+'대'],['넘어진 횟수',S.falls+'번'],['가장 빨랐을 때',Math.round(S.top*3.6)+' km/h'],['번 엽전',won(S.pts)+'냥']].filter(q=>!/^0[가-힣]/.test(q[1])).map(q=>q.filter(v=>v!==undefined&&v!==''));
-const pay=()=>{bag.nyang+=Math.round(S.pts);keep('nyang',bag.nyang);const nx=BOARDS.find(b=>!bag.has.includes(b.id));return`가진 엽전 ${won(bag.nyang)}냥`+(nx?bag.nyang>=nx.cost?`. 첫 화면에서 ${nx.name}으로 바꿀 수 있습니다.`:`. ${nx.name}까지 ${won(nx.cost-bag.nyang)}냥 남았습니다.`:'')};
+const pay=()=>{bag.nyang+=Math.round(S.pts);keep('nyang',bag.nyang);const nx=BOARDS.find(b=>!bag.has.includes(b.id));if(en)return `${won(bag.nyang)} coins`+(nx?bag.nyang>=nx.cost?` · ${translate(nx.name)} available in Boards`:` · ${won(nx.cost-bag.nyang)} more for ${translate(nx.name)}`:'');return`가진 엽전 ${won(bag.nyang)}냥`+(nx?bag.nyang>=nx.cost?`. 첫 화면에서 ${nx.name}으로 바꿀 수 있습니다.`:`. ${nx.name}까지 ${won(nx.cost-bag.nyang)}냥 남았습니다.`:'')};
 const finish=()=>{const first=alive().filter(q=>q.done)[0],win=!first;S.win=win;S.at=S.from;if(win)S.pts+=10000;const bk='best'+S.from,old=keep(bk),best=win&&(old===null||old===undefined||S.time<old);if(best)keep(bk,S.time);const lead=alive().map(q=>(FINISH-q.s)/Math.max(9,q.v)).sort((a,b)=>a-b)[0]??0;
-  S.res=[win?'내기에 이겼습니다':`${NAME(first)}가 이겼습니다`,win?`${NAME(alive().sort((a,b)=>b.s-a.s)[0]||rv[0])}보다 ${Math.max(.1,lead).toFixed(1)}초 먼저 잠실에 닿아 10,000냥을 땄습니다.`:`${(S.time-first.fin).toFixed(1)}초 늦었습니다. 마지막 곧은 길에서 쓸 도깨비불을 남겨 두면 뒤집을 수 있습니다.`,sums(best?(old?`이전 기록 ${mmss(old)}`:'첫 기록'):old?`최고 ${mmss(old)}`:'')];if(win){snd.gate(1);snd.cheer(4,1.3);setTimeout(()=>snd.cheer(3.4,.9),1500)}else{snd.lose();snd.cheer(2.4,.6)}ui.note(win?'내기에 이겼습니다':'2위로 들어왔습니다',win?'10,000냥':'',win?'hot':'',2600)};
-const dropped=()=>{S.out=true;me.done=true;S.fin=S.T;S.at=here();S.slow=.7;snd.lose();ui.note('꼴찌로 떨어졌습니다','','bad',2400);const k=S.gi===0?'광화문':'한강';S.res=['꼴찌로 떨어졌습니다',`${k} 홍살문을 마지막으로 지났습니다. 메밀묵으로 앞선 도깨비를 멈추거나, 홍살문 앞에서 질주를 쓰면 따라잡을 수 있습니다.`,sums('')]};
+  S.res=en?[
+    win?'You win!':`${NAME(first)} wins!`,
+    win?`You took Jamsil by ${Math.max(.1,lead).toFixed(1)}s and won 10,000 coins.`:
+        `Just ${(S.time-first.fin).toFixed(1)}s behind. Save a boost for the final straight.`,
+    sums(best?(old?`Previous ${mmss(old)}`:'First finish'):old?`Best ${mmss(old)}`:'')
+  ]:[win?'내기에 이겼습니다':`${NAME(first)}가 이겼습니다`,win?`${NAME(alive().sort((a,b)=>b.s-a.s)[0]||rv[0])}보다 ${Math.max(.1,lead).toFixed(1)}초 먼저 잠실에 닿아 10,000냥을 땄습니다.`:`${(S.time-first.fin).toFixed(1)}초 늦었습니다. 마지막 곧은 길에서 쓸 도깨비불을 남겨 두면 뒤집을 수 있습니다.`,sums(best?(old?`이전 기록 ${mmss(old)}`:'첫 기록'):old?`최고 ${mmss(old)}`:'')];if(win){snd.gate(1);snd.cheer(4,1.3);setTimeout(()=>snd.cheer(3.4,.9),1500)}else{snd.lose();snd.cheer(2.4,.6)}ui.note(win?'내기에 이겼습니다':'2위로 들어왔습니다',win?'10,000냥':'',win?'hot':'',2600)};
+const dropped=()=>{S.out=true;me.done=true;S.fin=S.T;S.at=here();S.slow=.7;snd.lose();ui.note('꼴찌로 떨어졌습니다','','bad',2400);const k=S.gi===0?'광화문':'한강';S.res=['꼴찌로 떨어졌습니다',en?`Last through the ${translate(k)} gate. Use jelly to slow a rival or boost before the gate.`:`${k} 홍살문을 마지막으로 지났습니다. 메밀묵으로 앞선 도깨비를 멈추거나, 홍살문 앞에서 질주를 쓰면 따라잡을 수 있습니다.`,sums('')]};
 const HINTS=[[14,'[← →] 로 방향을 바꿉니다','[← →] 버튼으로 방향을 바꿉니다'],[52,'노란 선 위의 [널]을 밟으면 날아오릅니다','노란 선 위의 [널]을 밟으면 날아오릅니다'],[128,'날아 있는 동안 [← →] 를 누르고 있으면 돕니다','공중에서 [← →] 버튼을 길게 누르면 돕니다'],[200,'[스페이스] 로 뛰어 차 지붕을 딛고 또 뜁니다','[점프]로 차 지붕을 딛고 또 뜁니다'],[300,'푸른 불이 한 칸 차면 [↑] 로 질주합니다','푸른 불이 한 칸 차면 [질주]를 누릅니다'],[430,'급한 굽이에서는 [Shift] 로 미끄러집니다','급한 굽이에서는 [슬라이드]를 길게 누릅니다']];
 
 // ---------- 한 걸음
@@ -149,9 +155,9 @@ const mind=(q,j,dt)=>{const gap=q.s-me.s,pr=clamp(me.s/FINISH,0,1),w=mix(WANT[q.
   q.cd-=dt;q.lidT-=dt;if(q.eat<=0&&q.down<=0&&!q.done&&S.time>9){if(q.cd<=0&&gap<(free?-40:-5)){q.boost=gap<-60?3.2:gap<-30?2.4:1.5;q.cd=(gap<-60?6:13)+Math.random()*9;if(gap>-26)say(q,'rush')}
     if(q.lidT<=0&&gap>27&&gap<72&&S.gi<3){th.drop(q.s-1.5,clamp(me.u+(Math.random()-.5)*1.1,-q.p.wl+1,q.p.wr-1),0);q.lidT=10+Math.random()*8;say(q,'lid')}}
   if(q.sayT>0){q.sayT-=dt;if(q.sayT<=0)q.say=''}
-  const ah=gap>1.5?true:gap<-1.5?false:q.ahead;if(ah!==q.ahead){q.ahead=ah;if(S.time>2&&!me.done){if(ah)say(q,'pass');else{say(q,'passed');if(S.T-(q.pt||-99)>9){q.pt=S.T;gain(500);bump();heat(.15);ui.note(`${NAME(q)}를 앞질렀습니다`,`${won(500*S.mul)}냥`)}}}}return pc};
-const out=q=>{q.out=true;q.boost=0;const p=q.pos;if(p){for(let i=0;i<16;i++){const a=Math.random()*6.283,k=1+Math.random()*3;puff.smoke(V(p.x,p.y+.3+Math.random()*1.4,p.z),V(Math.cos(a)*k,1+Math.random()*2,Math.sin(a)*k),{a:.7,r:.5,g:1.8,l:.7+Math.random()*.4})}}th.relic(q.i,q.s,q.u);q.r.visible=false;snd.poof();ui.note(`${NAME(q)} 탈락`,'본디 모습으로 돌아갔습니다','',2200)};
-const gates=()=>{if(S.gi>=GATES.length||S.out)return;const g=GATES[S.gi],L=[me,...alive()],on=L.filter(q=>q.s>=g);if(me.s>=g&&me.past<=S.gi){me.past=S.gi+1;const k=on.length;snd.gate(k);heat(1);gain([3000,2000,1000][k-1]||1000);if(k<L.length)ui.note(`홍살문 ${k}위 통과`,`${won(([3000,2000,1000][k-1]||1000)*S.mul)}냥`,'hot',1800)}
+  const ah=gap>1.5?true:gap<-1.5?false:q.ahead;if(ah!==q.ahead){q.ahead=ah;if(S.time>2&&!me.done){if(ah)say(q,'pass');else{say(q,'passed');if(S.T-(q.pt||-99)>9){q.pt=S.T;gain(500);bump();heat(.15);ui.note((en?`Passed ${NAME(q)}`:`${NAME(q)}를 앞질렀습니다`),`${won(500*S.mul)}냥`)}}}}return pc};
+const out=q=>{q.out=true;q.boost=0;const p=q.pos;if(p){for(let i=0;i<16;i++){const a=Math.random()*6.283,k=1+Math.random()*3;puff.smoke(V(p.x,p.y+.3+Math.random()*1.4,p.z),V(Math.cos(a)*k,1+Math.random()*2,Math.sin(a)*k),{a:.7,r:.5,g:1.8,l:.7+Math.random()*.4})}}th.relic(q.i,q.s,q.u);q.r.visible=false;snd.poof();ui.note((en?`${NAME(q)} is out`:`${NAME(q)} 탈락`),'본디 모습으로 돌아갔습니다','',2200)};
+const gates=()=>{if(S.gi>=GATES.length||S.out)return;const g=GATES[S.gi],L=[me,...alive()],on=L.filter(q=>q.s>=g);if(me.s>=g&&me.past<=S.gi){me.past=S.gi+1;const k=on.length;snd.gate(k);heat(1);gain([3000,2000,1000][k-1]||1000);if(k<L.length)ui.note((en?`Gate · ${k}${ordinal(k)}`:`홍살문 ${k}위 통과`),`${won(([3000,2000,1000][k-1]||1000)*S.mul)}냥`,'hot',1800)}
   if(on.length===L.length-1){const x=L.find(q=>q.s<g);if(x===me)dropped();else{out(x);S.gi++}}else if(on.length===L.length)S.gi++};
 const sim=dt=>{const m=me,cars=tr.cars,ride=S.mode==='ride',auto=!ride||S.auto||(m.done&&!S.out);if(!dt)return;const R=alive();
   // 출발 전: 북 세 번을 세고 나서 달린다. 출발에 맞춰 질주를 누르면 불 없이 튀어 나간다
@@ -164,9 +170,9 @@ const sim=dt=>{const m=me,cars=tr.cars,ride=S.mode==='ride',auto=!ride||S.auto||
     for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const A=all[i],Z=all[j];if(A.down>0||Z.down>0||Math.abs(A.y-Z.y)>1)continue;const ds=Z.s-A.s,du=Z.u-A.u;if(Math.abs(ds)<1.5&&Math.abs(du)<.78){const k=(.78-Math.abs(du))*.5,g=Math.sign(du||1);Z.u+=k*g;A.u-=k*g*(A===m?.5:1);if(A===m&&m.boost>0&&!Z.done){Z.v*=.94;Z.th+=g*.05}}}}m.ai=save;
   tr.o={block:all.map(q=>({s:q.s,u:q.u,v:q.down>0?0:q.v})),far:S.mode==='title'?300:340};
   if(ride){th.collect(m,dt);if(!m.done){S.time+=dt;S.top=Math.max(S.top,m.v)}for(const q of R)if(!q.done&&q.s>=FINISH){q.done=true;q.fin=S.time;q.cheer=1}if(!m.done&&m.s>=FINISH){m.done=true;m.cheer=1;S.fin=S.T;finish()}
-    if(!m.done){gates();S.rank=1+alive().filter(q=>q.s>m.s).length;const sk=m.slide;if(sk>.35&&m.v>5&&m.down<=0&&!m.fly){const d=m.v*dt;S.slide+=d;S.seg+=d;gain(d*5);heat(d*.006);S.ch=Math.max(S.ch,2.2);if(Math.floor(S.seg/18)>Math.floor((S.seg-d)/18)){bump();snd.chime(S.mul-1);ui.note(`${Math.round(S.seg)} m 미끄러지기`,'','',700)}}else if(sk<.12&&S.seg>0)S.seg=0;if(!m.fly)S.ch-=dt;if(S.ch<=0&&S.mul>1)lose();
+    if(!m.done){gates();S.rank=1+alive().filter(q=>q.s>m.s).length;const sk=m.slide;if(sk>.35&&m.v>5&&m.down<=0&&!m.fly){const d=m.v*dt;S.slide+=d;S.seg+=d;gain(d*5);heat(d*.006);S.ch=Math.max(S.ch,2.2);if(Math.floor(S.seg/18)>Math.floor((S.seg-d)/18)){bump();snd.chime(S.mul-1);ui.note((en?`${Math.round(S.seg)} m slide`:`${Math.round(S.seg)} m 미끄러지기`),'','',700)}}else if(sk<.12&&S.seg>0)S.seg=0;if(!m.fly)S.ch-=dt;if(S.ch<=0&&S.mul>1)lose();
       while(S.card<PLACES.length&&m.s>PLACES[S.card][0]){if(S.card||S.from)ui.card(PLACES[S.card],m.s);S.card++}if(S.from===0&&S.hint<HINTS.length&&m.s>HINTS[S.hint][0]&&(keep('seen')||0)<2){ui.hint(HINTS[S.hint][inp.touch?2:1],3300);S.hint++;if(S.hint===HINTS.length)keep('seen',(keep('seen')||0)+1)}}
-    else if(S.T-S.fin>(S.out?1.9:4.6)&&S.res){S.mode='end';const p=pay();$('re').textContent=S.out?`${STOPS[S.at][0]}부터 다시`:'다시 타기';$('r0').hidden=S.at===0;ui.end(...S.res,p);ui.mode('end');S.res=null}}
+    else if(S.T-S.fin>(S.out?1.9:4.6)&&S.res){S.mode='end';const p=pay();$('re').textContent=en?(S.out?`Retry from ${translate(STOPS[S.at][0])}`:'Retry'):S.out?`${STOPS[S.at][0]}부터 다시`:'다시 타기';$('r0').hidden=S.at===0;ui.end(...S.res,p);ui.mode('end');S.res=null}}
   // 차 뒤에 막혀 서 있으면 앞을 터 준다
   if(ride&&!m.done){S.st=m.v<4.5&&m.down<=0&&!raw.brake?(S.st||0)+dt:0;if(S.st>2.6){S.st=0;m.th*=.2;m.inv=1.5;for(const c of cars)if(!c.dead&&Math.abs(c.s-m.s)<16&&Math.abs(c.u-m.u)<2.6)poofCar(c,4)}}
   // 옆을 스치는 차 소리
@@ -181,9 +187,9 @@ const wq=V(),blaze=(q,c,dt)=>{const b=q.r.base;if(!b||q.down>0||!q.r.visible)ret
 let last=performance.now();const fd=V(),ndc=V();
 const frame=now=>{requestAnimationFrame(frame);const rd=Math.min(.1,(now-last)/1000);last=now;if(document.hidden)return;S.n++;adapt(rd);let dt=Math.min(.05,rd);if(S.mode==='pause')dt=0;if(S.slow>0){S.slow-=dt;dt*=.34}
   if(S.cut){S.fade-=rd/S.ft;if(S.fade<=0){S.fade=0;const f=S.cut;S.cut=null;f()}}else if(S.fade<1)S.fade=Math.min(1,S.fade+rd/.42);
-  S.T+=dt;U.uTime.value+=dt;if(S.mode==='title'){S.shotT+=dt;if(S.shotT>SHOTS[S.shot][1]&&!S.cut)cut(()=>{S.shot=(S.shot+1)%SHOTS.length;S.shotT=0;const q=SHOTS[S.shot];jump(q[0],q[2]==='back'?1.9:2.1,18,q[6])},.24)}
+  S.T+=dt;U.uTime.value+=dt;if(S.mode==='title'){if(previewUntil&&now>=previewUntil)preview(false);S.shotT+=dt;if(S.shotT>SHOTS[S.shot][1]&&!S.cut)cut(()=>{S.shot=(S.shot+1)%SHOTS.length;S.shotT=0;const q=SHOTS[S.shot];jump(q[0],q[2]==='back'?1.9:2.1,18,q[6])},.24)}
   sim(dt);if(me.down>0&&me.down<.24&&!S.dip){S.dip=1;ui.shade(true)}else if(S.dip&&me.down<=0){S.dip=0;C.new=1;ui.shade(false);skid.last.clear()}
-  dec.begin();me.show(dt);for(const q of rv)if(!q.out)q.show(dt);S.mode==='title'?cine(dt):chase(dt);const cs=C.s;if(G.eye)G.eye(cam,me,rv[0]);for(const q of rv){const d=q.pos&&!q.out?q.pos.distanceToSquared(cam.position):1e9;q.r.visible=!q.out&&d<9e4&&!(S.mode!=='title'&&d<1.5)}
+  dec.begin();me.show(dt);for(const q of rv)if(!q.out)q.show(dt);S.mode==='title'&&!previewUntil?cine(dt):chase(dt);const cs=C.s;if(G.eye)G.eye(cam,me,rv[0]);for(const q of rv){const d=q.pos&&!q.out?q.pos.distanceToSquared(cam.position):1e9;q.r.visible=!q.out&&d<9e4&&!(S.mode!=='title'&&d<1.5)}
   fl.begin();th.draw(dt,me.s,cam.position,cs<SWAP?1:2,fl,me);blaze(me,(BOARDS.find(b=>b.id===sel)||BOARDS[0]).fire,dt);for(const q of rv)if(!q.out)blaze(q,GOBLINS[q.i].fire,dt);fl.update(dt);fl.end();
   setSky(G.sky??table(KS,cs));if(fw.glow[0]+fw.glow[1]+fw.glow[2]>.002){const e=U.uSH.value[0],g=fw.glow;e.x+=g[0];e.y+=g[1];e.z+=g[2]}U.uWet.value=sst(1780,1840,cs)*sst(2330,2300,cs)*.9+sst(2560,2600,cs)*.3;U.uTunnel.value=sst(2338,2372,cs)*sst(2566,2536,cs);U.uFog.value.z=at(clamp(cs,0,LEN),q).y-20;W.set(cs<SWAP?1:2);
   if(S.mode==='title'&&SHOTS[S.shot][2]!=='back')tr.room(me.s,-12,80,SHOTS[S.shot][2]==='front'?1:0);   // 카메라가 지나는 차선을 비운다
@@ -193,7 +199,7 @@ const frame=now=>{requestAnimationFrame(frame);const rd=Math.min(.1,(now-last)/1
   r.info.reset();sh.render(scene,cam.position,fd);const bl=S.fade<.06||C.new?0:clamp(.0115/Math.max(rd,.004),.25,1.5)*(S.slow>0?.5:1);F.fade.value=S.fade;S.ru+=((me.boost>0&&S.mode!=='title'?1:S.mode==='ride'?.38*sst(27,36,me.v):0)-S.ru)*ease(dt,me.boost>0?9:4);F.rush.value=S.ru;{const c=B0().fire;F.rushC.value.set(.25+c[0]*.75,.25+c[1]*.75,.25+c[2]*.75)}post.render(scene,cam,null,{blur:bl,keep:U.uWet.value>.02||W.act===2,sunVis:.9});skid.frame();fw.frame();
   if(G.cap){const f=G.cap;G.cap=null;cv.toBlob(f,'image/jpeg',.9)}
   // 글자와 소리
-  if(S.mode==='ride'){const n=1+alive().length,g=S.gi<GATES.length?GATES[S.gi]-me.s:FINISH-me.s,last=S.rank===n&&n>1,gt=S.gi<GATES.length;ui.hud({v:me.down>0?0:me.v,pts:S.pts,mul:S.mul,ch:S.ch/6,s:me.s,rs:rv.map(q=>q.out?null:q.s),rank:S.rank,n,past:S.gi,fire:S.fire,rush:me.boost>0,firet:S.fire>=1&&me.boost<=0&&!inp.touch?'↑ 질주':'',buff:me.ghost>0?`감투 ${Math.ceil(me.ghost)}초`:'',hot:gt&&last&&g<420&&g>0,gate:me.done||S.hold>0?'':gt?g>0?last&&g<420?`꼴찌는 탈락. 홍살문까지 ${Math.round(g)} m`:`홍살문까지 ${Math.round(g)} m`:'홍살문 통과':`결승점까지 ${Math.max(0,Math.round(g))} m`});
+  if(S.mode==='ride'){const n=1+alive().length,g=S.gi<GATES.length?GATES[S.gi]-me.s:FINISH-me.s,last=S.rank===n&&n>1,gt=S.gi<GATES.length;ui.hud({v:me.down>0?0:me.v,pts:S.pts,mul:S.mul,ch:S.ch/6,s:me.s,rs:rv.map(q=>q.out?null:q.s),rank:S.rank,n,past:S.gi,fire:S.fire,rush:me.boost>0,firet:S.fire>=1&&me.boost<=0&&!inp.touch?(en?'↑ Boost':'↑ 질주'):'',buff:me.ghost>0?(en?`Ghost ${Math.ceil(me.ghost)}s`:`감투 ${Math.ceil(me.ghost)}초`):'',hot:gt&&last&&g<420&&g>0,gate:me.done||S.hold>0?'':en?(gt?g>0?`${last&&g<420?'Last out! · ':''}Gate ${Math.round(g)} m`:'Gate cleared':`Finish ${Math.max(0,Math.round(g))} m`):gt?g>0?last&&g<420?`꼴찌는 탈락. 홍살문까지 ${Math.round(g)} m`:`홍살문까지 ${Math.round(g)} m`:'홍살문 통과':`결승점까지 ${Math.max(0,Math.round(g))} m`});
     const L=rv.map(q=>[q.pos&&!q.out?q.pos.distanceTo(cam.position):1e9,q]).sort((a,b)=>a[0]-b[0]),put=[];let one=false;
     for(const[d,q]of L){const sy=q.say&&!one?q.say:'';let on=d<(sy?120:80)&&d>2.4&&!me.done;if(on){ndc.copy(q.pos);ndc.y+=2.12;ndc.project(cam);on=ndc.z<1&&Math.abs(ndc.x)<1.05&&ndc.y<1.1;if(on&&!sy&&me.pos){const x=ndc.x,y=ndc.y;ndc.copy(me.pos);ndc.y+=.9;ndc.project(cam);on=!(Math.abs(x-ndc.x)*cam.aspect<.24&&Math.abs(y-ndc.y)<.5);ndc.x=x;ndc.y=y}}
       // 이름표가 겹치면 가까운 쪽만 남기고, 말은 한 번에 하나만 보인다
@@ -216,11 +222,37 @@ const tick=()=>new Promise(f=>setTimeout(f,0));
   const s=+Q.get('s');ui.load(1,'');ui.ready();S.fade=0;S.mode='title';me.ai=true;th.reset(0,bag.hae);jump(SHOTS[0][0],2,18,SHOTS[0][6]);ui.mode('title');shop();G.ready=1;last=performance.now();requestAnimationFrame(frame);
   // 게시한 쪽이 새 판으로 바뀌며 다시 열리면, 타던 자리에서 멈춘 채로 이어 준다
   try{const hot=window.claude?.hot;hot?.snapshot(()=>(S.mode==='ride'||S.mode==='pause')&&!me.done?{s:me.s,u:me.u,gaps:rv.map(q=>q.out?null:[q.s-me.s,q.u]),gi:S.gi,from:S.from,time:S.time,pts:S.pts,fire:S.fire,near:S.near,falls:S.falls,coins:S.coins,roofs:S.roofs,turns:S.turns,poofs:S.poofs,slide:S.slide,top:S.top}:{});hot?.ready?.(d=>{if(d?.s>0&&S.mode==='title')start(d.from||0,d)})}catch(e){}
-  if(Q.has('s')){start(0);setTimeout(()=>{jump(s,1.6,16,ROLL);S.hold=0;S.gi=GATES.filter(g=>g<s).length;tr.clear();C.intro=0;C.new=1;W.dirty=1;sh.n=0},500)}})().catch(e=>{console.error(e);fail('불러오지 못했습니다. 새로 고침해 주세요. ('+e.message+')')});
+  if(Q.has('s')){start(0);setTimeout(()=>{jump(s,1.6,16,ROLL);S.hold=0;S.gi=GATES.filter(g=>g<s).length;tr.clear();C.intro=0;C.new=1;W.dirty=1;sh.n=0},500)}})().catch(e=>{console.error(e);fail(en?'Loading failed. Please reload.':'불러오지 못했습니다. 새로 고침해 주세요. ('+e.message+')')});
 
 // ---------- 단추와 글쇠
-const mute=()=>{snd.mute(snd.on);$('snd').textContent=snd.on?'소리 끄기':'소리 켜기';ui.note(snd.on?'소리를 켰습니다':'소리를 껐습니다','','',800)};
-const key=k=>{if(k==='mute')mute();else if(k==='pause')pause(S.mode==='ride');else if(k==='again'){if(S.mode!=='title'){snd.pause(false);start(S.mode==='end'?S.at:here())}}else if(k==='cam'){C.view=(C.view+1)%VIEWS.length}else if(k==='hide')document.body.classList.toggle('clean');else if(k==='go'){if(S.mode==='title')start(0);else if(S.mode==='pause')pause(false);else if(S.mode==='end')start(S.at)}};
+const mute=()=>{snd.mute(snd.on);$('snd').textContent=translate(snd.on?'소리 끄기':'소리 켜기');ui.note(snd.on?'소리를 켰습니다':'소리를 껐습니다','','',800)};
+$('lang').onclick=()=>{
+  language(true);
+  ui.li.forEach((li,i)=>li.textContent=translate(STOPS[i][0]));
+  $('snd').textContent=translate(snd.on?'소리 끄기':'소리 켜기');
+  shop();
+  C.new=1;
+};
+$('garage').onclick=()=>$('shop').showModal();
+$('close').onclick=()=>$('shop').close();
+
+// Keep the title simulation running so a preview never earns coins or changes race progress.
+let previewUntil=0;
+function preview(active){
+  previewUntil=active?performance.now()+12000:0;
+  document.body.classList.toggle('preview',active);
+  C.new=1;
+  if(active){
+    C.intro=0;
+    $('back').focus();
+  }else $('preview').focus();
+}
+$('preview').onclick=()=>preview(true);
+$('back').onclick=()=>preview(false);
+const key=k=>{
+  if($('shop').open)return;
+  if(previewUntil){if(k==='pause'||k==='go')preview(false);return}
+  if(k==='mute')mute();else if(k==='pause')pause(S.mode==='ride');else if(k==='again'){if(S.mode!=='title'){snd.pause(false);start(S.mode==='end'?S.at:here())}}else if(k==='cam'){C.view=(C.view+1)%VIEWS.length}else if(k==='hide')document.body.classList.toggle('clean');else if(k==='go'){if(S.mode==='title')start(0);else if(S.mode==='pause')pause(false);else if(S.mode==='end')start(S.at)}};
 ui.onstop=i=>start(i);$('go').onclick=()=>start(0);$('pz').onclick=()=>pause(true);$('resume').onclick=()=>{snd.start();pause(false)};$('again').onclick=()=>{snd.pause(false);start(here())};$('re').onclick=()=>start(S.at);$('r0').onclick=()=>start(0);
 ui.onboard=id=>{sel=id;me.r.board(id);if(bag.has.includes(id)){bag.board=id;keep('board',id)}shop()};$('buy').onclick=()=>{const b=BOARDS.find(b=>b.id===sel);if(!b||bag.has.includes(b.id)||bag.nyang<b.cost)return;bag.nyang-=b.cost;bag.has.push(b.id);bag.board=b.id;keep('nyang',bag.nyang);keep('has',bag.has);keep('board',b.id);snd.start();snd.haechi();shop()};
 $('home').onclick=$('eho').onclick=()=>{snd.pause(false);title()};$('snd').onclick=mute;
