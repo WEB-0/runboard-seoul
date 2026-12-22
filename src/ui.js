@@ -13,7 +13,7 @@ export class UI{
   constructor(){this.b=document.body;this.spd=$('spd').firstElementChild;this.pts=$('pts').querySelector('b');this.mul=$('mul');this.t={};this.fi=[...$('fire').querySelectorAll('i')];this.ch=$('chain').firstElementChild;const ol=$('stops');STOPS.forEach((s,i)=>{const li=document.createElement('li');li.textContent=s[0];li.style.left=(i===STOPS.length-1?100:s[1]/FINISH*100)+'%';li.tabIndex=0;li.setAttribute('role','button');const go=()=>{if(this.b.classList.contains('home'))this.onstop?.(i)};li.onclick=go;li.onkeydown=e=>{if(e.key==='Enter'){e.stopPropagation();go()}};ol.append(li)});this.li=[...ol.children];this.last={}}
   load(p,m){$('bar').style.width=(p*100).toFixed(1)+'%';if(m)$('msg').textContent=m}
   ready(){$('load').classList.add('off');this.b.classList.remove('loading');setTimeout(()=>$('load').hidden=true,950)}
-  mode(m){for(const k of['pause','end'])this.b.classList.toggle(k,m===k);this.b.classList.toggle('home',m==='title');$('title').hidden=m!=='title';$('hud').hidden=!(m==='ride');$('line').hidden=!(m==='title'||m==='ride');$('pause').hidden=m!=='pause';$('end').hidden=m!=='end';if(m==='title'){this.li.forEach(l=>l.classList.remove('on'));this.last.n=-1;$('done').style.width='0';this.card(null)}if(m!=='ride'){$('hint').classList.remove('on');$('note').classList.remove('on');$('count').classList.remove('on');this.b.classList.remove('rush')}}
+  mode(m){if(m!=='ride')this.onLeaveRide?.();for(const k of['pause','end'])this.b.classList.toggle(k,m===k);this.b.classList.toggle('home',m==='title');$('title').hidden=m!=='title';$('hud').hidden=!(m==='ride');$('line').hidden=!(m==='title'||m==='ride');$('pause').hidden=m!=='pause';$('end').hidden=m!=='end';if(m==='title'){this.li.forEach(l=>l.classList.remove('on'));this.last.n=-1;$('done').style.width='0';this.card(null)}if(m!=='ride'){$('hint').classList.remove('on');$('note').classList.remove('on');$('count').classList.remove('on');this.b.classList.remove('rush')}}
   set(k,el,v){if(this.last[k]!==v){this.last[k]=v;el.textContent=v}}
   cls(k,el,c,v){if(this.last[k]!==v){this.last[k]=v;el.classList.toggle(c,v)}}
   again(e,c){e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}
@@ -45,13 +45,57 @@ export class Input{
     addEventListener('keydown',e=>{const m=MAP[e.code];if(m){if(e.target.closest?.('button')&&e.code==='Space')return;this.k.add(m);e.preventDefault()}else if(!e.repeat&&!e.metaKey&&!e.ctrlKey){const q={KeyP:'pause',Escape:'pause',KeyR:'again',KeyM:'mute',KeyC:'cam',KeyH:'hide',Enter:'go',NumpadEnter:'go'}[e.code];if(q&&!(q==='go'&&e.target.closest?.('button,li'))){on(q);if(q!=='mute')e.preventDefault()}}});
     addEventListener('keyup',e=>{const m=MAP[e.code];if(m)this.k.delete(m)});
     const P=new Map();
-    addEventListener('blur',()=>{
+    this.padKeys=new Set();
+    const pad=$('pad');
+    const held=new Map();
+    const syncKeys=()=>{
+      this.padKeys.clear();
+      for(const button of held.values())this.padKeys.add(button.dataset.key);
+      for(const button of pad.querySelectorAll('button')){
+        button.classList.toggle('pressed',this.padKeys.has(button.dataset.key));
+      }
+    };
+    if(pad){
+      const pulse=key=>{
+        if(key==='j')this.hop=.14;
+        if(key==='u')this.fire=.12;
+      };
+      pad.addEventListener('pointerdown',e=>{
+        const button=e.target.closest('button');
+        if(!button||e.button!==0)return;
+        e.preventDefault();
+        button.setPointerCapture(e.pointerId);
+        held.set(e.pointerId,button);
+        pulse(button.dataset.key);
+        syncKeys();
+      });
+      // 캡처는 최초 버튼에 두고, 엄지가 옆 방향키로 넘어갈 때만 방향을 바꾼다.
+      pad.addEventListener('pointermove',e=>{
+        const current=held.get(e.pointerId);
+        if(!current?.closest('.steering'))return;
+        const next=document.elementFromPoint(e.clientX,e.clientY)?.closest('.steering button');
+        if(next&&next!==current){
+          held.set(e.pointerId,next);
+          syncKeys();
+        }
+      });
+      for(const type of ['pointerup','pointercancel','lostpointercapture']){
+        pad.addEventListener(type,e=>{if(held.delete(e.pointerId))syncKeys()});
+      }
+      pad.addEventListener('contextmenu',e=>e.preventDefault());
+      pad.addEventListener('click',e=>{
+        if(e.detail===0)pulse(e.target.closest('button')?.dataset.key);
+      });
+    }
+    this.resetTouch=()=>{
+      held.clear();
+      if(pad)syncKeys();
       for(const p of P.values())clearTimeout(p.w);
       P.clear();
-      this.k.clear();
       this.t={st:0,slide:false,brake:false};
       this.hop=this.fire=0;
-    });
+    };
+    addEventListener('blur',()=>{this.k.clear();this.resetTouch()});
     el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;this.touch=true;document.body.classList.add('tap');el.setPointerCapture?.(e.pointerId);const left=e.clientX<innerWidth*.5,p={x:e.clientX,y:e.clientY,left};P.set(e.pointerId,p);if(!left)p.w=setTimeout(()=>{if(P.has(e.pointerId)&&!p.done)this.t.slide=true},110);e.preventDefault()});
     el.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;if(p.left){const w=Math.min(110,innerWidth*.17);this.t.st=clamp((e.clientX-p.x)/w,-1,1);if(e.clientX-p.x>w*1.25)p.x=e.clientX-w*1.25;if(p.x-e.clientX>w*1.25)p.x=e.clientX+w*1.25}else if(!p.done&&p.y-e.clientY>30){p.done=1;this.t.slide=false;this.hop=.14}else if(!p.done&&e.clientY-p.y>40){p.done=1;this.t.brake=true;this.t.slide=false}});
     const release=e=>{
@@ -66,9 +110,10 @@ export class Input{
       this.t.brake=false;
     };
     for(const type of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(type,release);
-    el.addEventListener('contextmenu',e=>e.preventDefault());if(matchMedia('(pointer:coarse)').matches){document.body.classList.add('tap');this.touch=true}}
+    el.addEventListener('contextmenu',e=>e.preventDefault());if(matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0){document.body.classList.add('tap');this.touch=true}}
+  down(key){return this.k.has(key)||this.padKeys.has(key)}
   // 한 걸음마다 읽는다. 웅크리기는 크게 꺾지 않는 동안 저절로 된다
-  read(dt=.016){const k=this.k,t=this.t;let st=(k.has('r')?1:0)-(k.has('l')?1:0),rush=k.has('u'),brake=k.has('d'),slide=k.has('s'),jump=k.has('j');if(!st&&t.st)st=t.st;slide=slide||t.slide;brake=brake||t.brake;if(this.hop>0){this.hop-=dt;jump=true}if(this.fire>0){this.fire-=dt;rush=true}
+  read(dt=.016){const t=this.t;let st=Number(this.down('r'))-Number(this.down('l')),rush=this.down('u'),brake=this.down('d'),slide=this.down('s'),jump=this.down('j');if(!st&&t.st)st=t.st;slide=slide||t.slide;brake=brake||t.brake;if(this.hop>0){this.hop-=dt;jump=true}if(this.fire>0){this.fire-=dt;rush=true}
     const gp=navigator.getGamepads?.()||[];for(const g of gp){if(!g||g.axes.length<2)continue;const x=g.axes[0],b=i=>g.buttons[i]?.pressed;if(Math.abs(x)>.14&&!st)st=Math.sign(x)*(Math.abs(x)-.14)/.86;if(b(7)||b(2))rush=true;if(b(6)||g.axes[1]>.6)brake=true;if(b(1)||b(5))slide=true;if(b(0))jump=true;if(b(9)&&!this.gs)this.on('go');this.gs=b(9)}
     return{steer:st,tuck:!brake&&!slide&&Math.abs(st)<.35,brake,slide,jump,rush}}
 }

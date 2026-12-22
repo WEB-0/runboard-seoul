@@ -68,8 +68,6 @@ body.rush #spd b{color:var(--fire)}
 #note.bad b{color:var(--red)}#note.hot b{color:var(--fire)}
 #buff{left:50%;bottom:calc(max(4.2vh,24px) + var(--b));transform:translateX(-50%);font-size:clamp(16px,1.6vw,22px);color:#9be8ff;white-space:nowrap}
 #pz{right:calc(var(--x) + var(--r));top:calc(max(2.2vh,14px) + var(--t));font-size:15px;pointer-events:auto;padding:.6em 0;text-shadow:var(--sh)}
-#rushb{display:none;right:calc(var(--x) + var(--r));bottom:calc(max(3.4vh,18px) + 96px + var(--b));font-family:var(--big);font-size:34px;color:rgba(255,246,230,.35);pointer-events:auto;transform:skewX(-10deg);padding:.35em .2em}
-body.tap #rushb{display:block}#rushb.on{color:var(--fire)}
 #count{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) skewX(-10deg);font-family:var(--big);font-size:clamp(90px,18vw,250px);line-height:1;text-shadow:var(--sh);pointer-events:none;opacity:0;white-space:nowrap}
 #count.on{animation:beat .72s both}
 @keyframes beat{0%{opacity:0;transform:translate(-50%,-50%) skewX(-10deg) scale(1.9)}16%{opacity:1;transform:translate(-50%,-50%) skewX(-10deg)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) skewX(-10deg) scale(.9)}}
@@ -115,3 +113,31 @@ body.home #stops li:nth-child(2){transform:translateX(-62%)}body.home #stops li:
 @media (prefers-reduced-motion:reduce){#card,#hint,#mul,.fl,#rank{transition:none;animation:none!important}}
 
 body.pause #card,body.pause #note,body.pause #hint,body.pause .tag,body.end .tag,body.end #card{visibility:hidden}
+
+/* 터치 기기의 경주 화면. 버튼 사이 빈 곳은 기존 캔버스 제스처로 전달한다. */
+#pad{display:none}
+body.tap{--key:clamp(50px,min(15vw,14vh),72px);--edge:clamp(10px,3vw,24px);--floor:calc(var(--b) + clamp(10px,3vh,26px))}
+body.tap #pad{display:flex;align-items:flex-end;justify-content:space-between;bottom:var(--floor);left:calc(var(--l) + var(--edge));right:calc(var(--r) + var(--edge))}
+#pad>div{display:grid;grid-template-columns:repeat(2,var(--key));gap:8px}
+#pad button{height:var(--key);border-radius:32%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;pointer-events:auto;touch-action:none;-webkit-touch-callout:none;background:rgba(10,16,31,.73);border:1.5px solid #fff7;box-shadow:inset 0 2px 0 #fff2,0 3px 0 #080a1499;font:bold clamp(11px,calc(var(--key)*.21),15px)/1.1 sans-serif;letter-spacing:-.04em;text-shadow:none}
+#pad svg{width:43%;height:43%;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#pad .steering{grid-template-columns:repeat(2,calc(var(--key)*1.12))}
+#pad .steering svg{height:60%;width:60%;stroke-width:3.5}
+#pad [data-key=j]{background:var(--gold);color:var(--night);border-color:#ffe6a1}
+#pad #rushb{color:#a2dcff;border-color:var(--fire)}
+#pad #rushb.on{background:var(--fire);color:var(--night);border-color:#bce9ff}
+#pad button.pressed{transform:translateY(3px) scale(.95);box-shadow:inset 0 0 0 3px white;background:#fff;color:var(--night)}
+body.tap #pz{min-width:48px;min-height:44px}
+body.tap #fire{bottom:calc(var(--floor) + var(--key) + 17px)}
+body.tap #fire i{width:calc(var(--key)*.64);height:7px}
+body.tap #spd{bottom:calc(var(--floor) + var(--key) + 32px)}
+body.tap #spd b{font-size:34px}
+body.tap #pts{bottom:calc(var(--floor) + 2 * var(--key) + 20px)}
+body.tap #pts b,body.tap #mul{font-size:24px}
+body.tap #hint{width:max-content;max-width:90vw;font-size:16px;bottom:calc(var(--floor) + 2 * var(--key) + 66px)}
+body.tap #buff{bottom:calc(var(--floor) + 2 * var(--key) + 45px);font-size:14px}
+@media (orientation:landscape) and (max-height:540px){
+  body.tap #hint,body.tap #buff{max-width:calc(100vw - 5 * var(--key) - 2 * var(--edge) - var(--l) - var(--r) - 36px);font-size:14px}
+  body.tap #hint{bottom:calc(var(--floor) + 27px)}
+  body.tap #buff{bottom:var(--floor)}
+}
