@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>런보드 서울 터치 입력 검사</title>
+<pre id="result">검사 중</pre>
+<script type="module">
+import { Input } from '../src/ui.js';
+
+const result = document.querySelector('#result');
+const failures = [];
+// 합성 이벤트에는 실제 포인터 캡처가 없으므로 EventTarget으로 경주 화면을 대신한다.
+const surface = new EventTarget();
+const input = new Input(surface, () => {});
+function touch(type, id = 1, x = 0.8, y = 20) {
+  surface.dispatchEvent(new PointerEvent(type, {
+    pointerId: id, pointerType: 'touch', clientX: innerWidth * x, clientY: y,
+  }));
+}
+function check(ok, name) {
+  if (!ok) failures.push(name);
+}
+const hold = () => new Promise(resolve => setTimeout(resolve, 160));
+const blur = () => window.dispatchEvent(new Event('blur'));
+
+touch('pointerdown');
+touch('pointercancel');
+check(!input.read().jump, '터치 취소 후 점프');
+blur();
+touch('pointerdown');
+blur();
+await hold();
+check(!input.read().slide, '창을 벗어난 뒤 지연된 슬라이드');
+touch('pointerup');
+check(!input.read().jump, '늦게 도착한 손 떼기');
+blur();
+touch('pointerdown', 2, 0.1);
+touch('pointermove', 2, 0.3);
+check(input.read().steer > 0, '왼손 조향');
+touch('pointerdown');
+touch('pointermove', 1, 0.8, 90);
+check(input.read().brake, '오른손 제동');
+touch('lostpointercapture');
+check(!input.read().brake && input.read().steer > 0, '오른손 캡처 해제 후 왼손 조향 유지');
+touch('pointercancel', 2);
+check(!input.read().steer, '조향 취소');
+blur();
+touch('pointerdown');
+touch('pointerup');
+touch('lostpointercapture');
+check(input.read().jump, '정상 탭 점프');
+input.fire = 0.12;
+blur();
+const idle = input.read();
+check(!idle.jump && !idle.rush, '창 전환 후 이전 점프 또는 질주');
+touch('pointerdown');
+await hold();
+check(input.read().slide, '길게 눌러 슬라이드');
+touch('pointerup');
+const released = input.read();
+check(!released.slide && !released.jump, '슬라이드 종료');
+result.textContent = failures.length ? failures.join('\n') : '모든 검사 통과';
+</script>
