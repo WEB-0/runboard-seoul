@@ -27,7 +27,18 @@
   <div id="note"><b></b><span></span></div>
   <div id="buff"></div>
   <button id="pz" aria-label="멈춤">멈춤</button>
-  <button id="rushb">질주</button>
+  <div id="pad" role="group" aria-label="경주 조작">
+    <div class="steering">
+      <button data-key="l" aria-label="왼쪽"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button data-key="r" aria-label="오른쪽"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="actions">
+      <button data-key="s"><svg viewBox="0 0 24 24"><path d="M4 17c0-7 16-2 16-9M3 12c2-5 11-1 12-7M9 21c2-5 11-1 12-7"/></svg>슬라이드</button>
+      <button data-key="u" id="rushb"><svg viewBox="0 0 24 24"><path d="M14 2L5 14h6l-1 8 9-12h-6z" fill="currentColor"/></svg>질주</button>
+      <button data-key="d"><svg viewBox="0 0 24 24"><path d="M5 5l7 7 7-7M5 12l7 7 7-7"/></svg>제동</button>
+      <button data-key="j"><svg viewBox="0 0 24 24"><path d="M5 11l7-7 7 7M12 4v12M5 21h14"/></svg>점프</button>
+    </div>
+  </div>
 </div>
 <div id="count"></div>
 <div id="line" hidden><div class="rail"><i id="done"></i><q id="g0"></q><q id="g1"></q><s id="rv2"></s><s id="rv1"></s><s id="rv0"></s><s id="me"></s></div><ol id="stops"></ol><p class="pick">구간 이름을 누르면 거기서부터 탑니다.</p></div>
