@@ -9,7 +9,84 @@
 <canvas id="c" tabindex="0" aria-label="게임 화면"></canvas>
 <div id="shade"></div>
 
-<div id="load"><h1 aria-label="런보드 서울"><svg class="logo" viewBox="0 0 770 432" aria-hidden="true"><use href="#logo"/></svg><span class="wordmark">RUNBOARD<b>SEOUL</b></span></h1><div class="bar"><i id="bar"></i></div><p id="msg">서울을 싣는 중</p></div>
+<div id="load">
+  <svg class="dusk" viewBox="0 0 1440 800" aria-hidden="true">
+    <defs>
+      <linearGradient id="twilight" x2="0" y2="1">
+        <stop stop-color="#181637"/><stop offset=".27" stop-color="#95416c"/>
+        <stop offset=".49" stop-color="#ff7862"/><stop offset=".68" stop-color="#ffd083"/>
+        <stop offset=".69" stop-color="#311832"/><stop offset="1" stop-color="#0a0a1c"/>
+      </linearGradient>
+      <radialGradient id="glow">
+        <stop stop-color="#ffe496"/><stop offset="1" stop-color="#ff6c38" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="disc" x2="0" y2="1">
+        <stop stop-color="#fffada"/><stop offset="1" stop-color="#ffac54"/>
+      </linearGradient>
+      <pattern id="blocks" width="348" height="165" patternUnits="userSpaceOnUse">
+        <path fill="#392041" d="M0 165V94h17V51h28v72h12V76h12v-9h22v43h19V34h6V20h15v14h14v107h8V81h19v-7h20v53h13V93h22v21h15V44h36v43h16v45h14V73h28v21h12v71z"/>
+        <path stroke="#ff926d" stroke-width="3" stroke-dasharray="3 4 10 7 4 25" d="M14 105H341M0 112h300M109 65h37m94 4h39M65 87h30M8 140h333"/>
+        <path stroke="#ce6178" stroke-width="3" d="M22 56v39m94-56v19m7-19v26m128-17v14m65 18v21"/>
+      </pattern>
+      <pattern id="railings" width="140" height="56" patternUnits="userSpaceOnUse">
+        <path fill="#151126" d="M0 0h140v7H0zm0 19h140v3H0zm36-12h9v49h-9z"/>
+      </pattern>
+    </defs>
+    <path fill="url(#twilight)" d="M0 0h1440v800H0z"/>
+    <circle fill="url(#glow)" cx="1040" cy="337" r="337"/>
+    <circle fill="url(#disc)" cx="1040" cy="337" r="189"/>
+    <path fill="#ffad89" opacity=".65" d="M318 206l514-34-281 29zm460 32 281-20-124 15zm313 45 349-32v14zm-17 13 349-22-224 20zM611 314l281-11-92 12z"/>
+    <path fill="#ffc49b" d="M1183 192l257-25v6zm-506-55 170-18-52 10zM63 258l450-31-154 21z"/>
+    <path fill="#c55562" d="M0 500l253-128 160 71 100-21 132 45 255-68 87 24 83-42 132 22 132-59 106 21v200H0z"/>
+    <path fill="#793256" d="M0 518l423-67 102-1 77-27 93-17 43-18 47-2 48 17 55 29 134 39 206-30 212-70v186H0z"/>
+    <!-- N Seoul Tower -->
+    <g class="tower" fill="#532549">
+      <path d="M750 394l5-110h13l5 110zm-7-110-4-13 5-10h35l5 10-4 13zm5-24v-11h27v11zm6-12 3-32h9l3 32zm5-32v-41h5v41h-2v-72h-2v72z"/>
+      <path stroke="#ffb472" stroke-width="3" d="M741 272h41m-27 24h13m-14 6h14"/>
+      <circle class="beacon" fill="#ffdf9a" cx="761" cy="144" r="3"/>
+    </g>
+    <path fill="url(#blocks)" opacity=".48" transform="translate(48 308)" d="M-48 0h1440v165H-48z"/>
+    <path fill="url(#blocks)" transform="translate(0 363)" d="M0 0h1440v165H0z"/>
+    <path fill="#1c122d" d="M0 527h1440v120H0z"/>
+    <g transform="translate(0 620) skewY(-5)">
+      <path fill="url(#railings)" d="M0 -56h1440V0H0z"/>
+      <path fill="#0b0b1e" d="M0 0h1440v360H0z"/>
+      <path stroke="#ff9063" stroke-width="3" d="M0 0h1440"/>
+      <path stroke="#702f51" stroke-width="4" d="M0 17h1440M0 24h1440"/>
+      <g class="speed"><path stroke="#e66655" stroke-width="5" stroke-dasharray="175 185" d="M0 62h1800"/>
+        <path stroke="#642948" stroke-width="2" stroke-dasharray="240 120" d="M0 81h1800"/></g>
+    </g>
+    <!-- Longboard and rider -->
+    <g transform="rotate(-8 1020 538)">
+      <path fill="#ff5e36" d="M947 536l-340 18 251-5-87 11 180-12z"/>
+      <path fill="#ffce79" d="M914 537l-156 10 168-4z"/>
+      <path fill="#110d21" stroke="#ffac60" stroke-width="3" d="M875 516q16 8 38 8h201q27 0 47-12l-4 11-43 12H913l-34-10z"/>
+      <g fill="#160e24" stroke="#ff6242" stroke-width="6"><circle cx="925" cy="543" r="10"/><circle cx="1112" cy="543" r="10"/></g>
+      <path fill="#120e22" d="M959 401q-23 35 14 57l19 11-66 30-6 15 24 2 89-29q17-7 9-27l-10-22 57-6-2 71 24 6 17-88q3-19-18-24l-87 2z"/>
+      <path fill="#392343" d="M958 416l55 34 17 20-72 27 34-28-30-22zm86 2 67-11-15 57-7-33z"/>
+      <path fill="#fff1cc" d="M917 496l23 5 6 7 24 8-1 8h-60zm170 1 22 2 6 10 23 7-2 7h-57z"/>
+      <path fill="#ff643d" d="M912 516l39 3-41 1zm169-1 41 4-42 1z"/>
+      <!-- trailing hand, windbreaker and scarf -->
+      <path fill="#171126" d="M1055 347l-84 13-80-23-24 2-28 16 32-4 16 6 74 34 82-6z"/>
+      <path fill="#fa5731" d="M968 398l38-44 56-28 40 12 10 33-50 20-29 42-88-17 16-10-23-3z"/>
+      <path fill="#8c2440" d="M948 414l73-14 50-36 13 16-25 21-26 32z"/>
+      <path fill="#fff0cc" d="M960 365l52-20 50-24 38 8 6 23-64 9-44 25-45-4z"/>
+      <path fill="#ff4a28" d="M1099 317q-57 3-90-15t-95 1q49-8 88 12t93 16z"/>
+      <path fill="#171126" d="M1080 328l18-20q-5-32 24-39 37-7 43 27l14 8-16 3-2 13 4 8-8 1-7 12-21-5-14 19z"/>
+      <path fill="#f55a33" d="M1096 300q0-31 34-33 27-1 35 26l-18-4-17 13z"/>
+      <path fill="#fff0cc" d="M1104 288q13-23 41-13l-16 1-11 10z"/>
+      <path fill="#27172f" d="M1076 347q28-18 43 14l22 37 55 34-6 16-71-28-45-47z"/>
+      <path fill="#fff0cc" d="M1070 345l25-14 21 10 27 49-25 24-55-43z"/>
+      <path fill="#ff5c34" d="M1087 392l36-37 7 13-33 33z"/>
+      <path fill="#170f23" d="M1189 430l24 9 16 22-22-11 2 9-21-12z"/>
+    </g>
+  </svg>
+  <h1 aria-label="런보드 서울"><span>RUNBOARD</span>SEOUL</h1>
+  <div class="meter">
+    <div><p id="msg" role="status">서울을 싣는 중</p><strong id="percent">0%</strong></div>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+</div>
 
 <div id="lobby">
   <nav><button id="garage" aria-haspopup="dialog">보드 선택</button><button id="lang" lang="en">English</button></nav>
