@@ -43,10 +43,30 @@ export class UI{
 export class Input{
   constructor(el,on){this.k=new Set();this.on=on;this.touch=false;this.tx=null;this.t={st:0,slide:false,brake:false};this.hop=0;this.fire=0;const MAP={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',Space:'j',ShiftLeft:'s',ShiftRight:'s',KeyE:'s'};
     addEventListener('keydown',e=>{const m=MAP[e.code];if(m){if(e.target.closest?.('button')&&e.code==='Space')return;this.k.add(m);e.preventDefault()}else if(!e.repeat&&!e.metaKey&&!e.ctrlKey){const q={KeyP:'pause',Escape:'pause',KeyR:'again',KeyM:'mute',KeyC:'cam',KeyH:'hide',Enter:'go',NumpadEnter:'go'}[e.code];if(q&&!(q==='go'&&e.target.closest?.('button,li'))){on(q);if(q!=='mute')e.preventDefault()}}});
-    addEventListener('keyup',e=>{const m=MAP[e.code];if(m)this.k.delete(m)});addEventListener('blur',()=>{this.k.clear();this.t={st:0,slide:false,brake:false};this.L=this.R=null});
-    const P=new Map();el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;this.touch=true;document.body.classList.add('tap');el.setPointerCapture?.(e.pointerId);const left=e.clientX<innerWidth*.5,p={x:e.clientX,y:e.clientY,left};P.set(e.pointerId,p);if(!left)p.w=setTimeout(()=>{if(P.has(e.pointerId)&&!p.done)this.t.slide=true},110);e.preventDefault()});
+    addEventListener('keyup',e=>{const m=MAP[e.code];if(m)this.k.delete(m)});
+    const P=new Map();
+    addEventListener('blur',()=>{
+      for(const p of P.values())clearTimeout(p.w);
+      P.clear();
+      this.k.clear();
+      this.t={st:0,slide:false,brake:false};
+      this.hop=this.fire=0;
+    });
+    el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;this.touch=true;document.body.classList.add('tap');el.setPointerCapture?.(e.pointerId);const left=e.clientX<innerWidth*.5,p={x:e.clientX,y:e.clientY,left};P.set(e.pointerId,p);if(!left)p.w=setTimeout(()=>{if(P.has(e.pointerId)&&!p.done)this.t.slide=true},110);e.preventDefault()});
     el.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;if(p.left){const w=Math.min(110,innerWidth*.17);this.t.st=clamp((e.clientX-p.x)/w,-1,1);if(e.clientX-p.x>w*1.25)p.x=e.clientX-w*1.25;if(p.x-e.clientX>w*1.25)p.x=e.clientX+w*1.25}else if(!p.done&&p.y-e.clientY>30){p.done=1;this.t.slide=false;this.hop=.14}else if(!p.done&&e.clientY-p.y>40){p.done=1;this.t.brake=true;this.t.slide=false}});
-    const up=e=>{const p=P.get(e.pointerId);if(!p)return;P.delete(e.pointerId);if(p.left)this.t.st=0;else{clearTimeout(p.w);if(!p.done&&!this.t.slide)this.hop=.14;this.t.slide=false;this.t.brake=false}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('contextmenu',e=>e.preventDefault());if(matchMedia('(pointer:coarse)').matches){document.body.classList.add('tap');this.touch=true}}
+    const release=e=>{
+      const p=P.get(e.pointerId);
+      if(!p)return;
+      P.delete(e.pointerId);
+      if(p.left){this.t.st=0;return}
+      clearTimeout(p.w);
+      // 브라우저가 터치를 취소하거나 캡처를 잃은 경우는 탭이 아니다.
+      if(e.type==='pointerup'&&!p.done&&!this.t.slide)this.hop=.14;
+      this.t.slide=false;
+      this.t.brake=false;
+    };
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(type,release);
+    el.addEventListener('contextmenu',e=>e.preventDefault());if(matchMedia('(pointer:coarse)').matches){document.body.classList.add('tap');this.touch=true}}
   // 한 걸음마다 읽는다. 웅크리기는 크게 꺾지 않는 동안 저절로 된다
   read(dt=.016){const k=this.k,t=this.t;let st=(k.has('r')?1:0)-(k.has('l')?1:0),rush=k.has('u'),brake=k.has('d'),slide=k.has('s'),jump=k.has('j');if(!st&&t.st)st=t.st;slide=slide||t.slide;brake=brake||t.brake;if(this.hop>0){this.hop-=dt;jump=true}if(this.fire>0){this.fire-=dt;rush=true}
     const gp=navigator.getGamepads?.()||[];for(const g of gp){if(!g||g.axes.length<2)continue;const x=g.axes[0],b=i=>g.buttons[i]?.pressed;if(Math.abs(x)>.14&&!st)st=Math.sign(x)*(Math.abs(x)-.14)/.86;if(b(7)||b(2))rush=true;if(b(6)||g.axes[1]>.6)brake=true;if(b(1)||b(5))slide=true;if(b(0))jump=true;if(b(9)&&!this.gs)this.on('go');this.gs=b(9)}
