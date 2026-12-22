@@ -1,0 +1,55 @@
+// Run against a local server with Chrome and playwright-core.
+const { chromium } = require('playwright-core');
+const assert = require('node:assert/strict');
+
+async function test() {
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] });
+  try {
+    const page = await browser.newPage({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+    const errors = [];
+    page.on('pageerror', err => errors.push(err.message));
+    const ready = () => page.waitForFunction(() => window.G?.ready, null, { timeout: 90000 });
+    await page.goto(process.argv[2] || 'http://localhost:5178/', { waitUntil: 'domcontentloaded' });
+    await ready();
+    assert.equal(await page.innerText('#go'), '경주 시작');
+    await page.tap('#lang');
+    assert.equal(await page.innerText('#go'), 'Start race');
+    await page.tap('#garage');
+    assert.match(await page.innerText('#boards'), /Pine/);
+    await page.tap('#close');
+    const bag = await page.evaluate(() => G.bag);
+    await page.tap('#preview');
+    await page.waitForSelector('#back');
+    await page.waitForSelector('#go', { timeout: 18000 });
+    assert.deepEqual(await page.evaluate(() => G.bag), bag);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await ready();
+    assert.equal(await page.title(), 'Runboard Seoul');
+    for (const [width, height] of [[320,568],[844,390],[390,844]]) {
+      await page.setViewportSize({ width, height });
+      for (const selector of ['#go','#preview','#lang','#garage','#stops li']) {
+        assert.ok(await page.locator(selector).evaluateAll(els => els.length && els.every(el => {
+          const {x,y,width,height} = el.getBoundingClientRect();
+          return document.elementFromPoint(x + width/2, y + height/2) === el && el.scrollWidth <= el.clientWidth + 1;
+        })), selector + ' at ' + width);
+      }
+    }
+    await page.tap('#preview');
+    await page.tap('#back');
+    await page.tap('#stops li:last-child');
+    await page.waitForSelector('#pad');
+    assert.equal(await page.innerText('#rushb'), 'Boost');
+    assert.equal(await page.evaluate(() => G.S.from), 6);
+    await page.waitForSelector('#stops li:last-child.on');
+    await page.tap('#pz');
+    assert.equal(await page.innerText('#resume'), 'Resume');
+    await page.tap('#home');
+    await page.tap('#lang');
+    assert.equal(await page.innerText('#go'), '경주 시작');
+    assert.deepEqual(errors, []);
+    console.log('Lobby, demo, language persistence and touch controls passed');
+  } finally {
+    await browser.close();
+  }
+}
+test().catch(error => { console.error(error); process.exitCode = 1; });

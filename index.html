@@ -9,14 +9,23 @@
 <canvas id="c" tabindex="0" aria-label="게임 화면"></canvas>
 <div id="shade"></div>
 
-<div id="load"><h1 aria-label="런보드 서울"><svg class="logo" viewBox="0 0 770 432" aria-hidden="true"><use href="#logo"/></svg></h1><div class="bar"><i id="bar"></i></div><p id="msg">서울을 싣는 중</p></div>
+<div id="load"><h1 aria-label="런보드 서울"><svg class="logo" viewBox="0 0 770 432" aria-hidden="true"><use href="#logo"/></svg><span class="wordmark">RUNBOARD<b>SEOUL</b></span></h1><div class="bar"><i id="bar"></i></div><p id="msg">서울을 싣는 중</p></div>
 
-<div id="title" hidden>
-  <h1 aria-label="런보드 서울"><svg class="logo" viewBox="0 0 770 432" aria-hidden="true"><use href="#logo"/></svg></h1>
-  <p class="lead">롱보드를 타고 도깨비 셋과 내기 한판.<br>잠실까지 먼저 닿으면 이깁니다. 홍살문마다 꼴찌는 떨어집니다.</p>
-  <button id="go">내기 한판</button>
-  <div id="shop"><p id="purse"></p><ul id="boards"></ul><p id="say"><span></span><button id="buy" hidden></button></p></div>
+<div id="lobby">
+  <nav><button id="garage" aria-haspopup="dialog">보드 선택</button><button id="lang" lang="en">English</button></nav>
+  <div class="route">NAMSAN <i></i> JAMSIL</div>
 </div>
+<button id="back">돌아가기</button>
+<div id="title" hidden>
+  <h1 aria-label="런보드 서울"><svg class="logo" viewBox="0 0 770 432" aria-hidden="true"><use href="#logo"/></svg><span class="wordmark">RUNBOARD<b>SEOUL</b></span></h1>
+  <p class="lead">도깨비 셋과 잠실까지 달리세요. 홍살문마다 꼴찌는 탈락!</p>
+  <div class="start"><button id="go">경주 시작</button><button id="preview">주행 미리보기</button></div>
+</div>
+
+<dialog id="shop" aria-labelledby="boardsTitle">
+  <h2 id="boardsTitle">보드 선택</h2><button id="close" aria-label="닫기">×</button>
+  <p id="purse"></p><ul id="boards"></ul><p id="say"><span></span><button id="buy" hidden></button></p>
+</dialog>
 
 <div id="hud" hidden>
   <div id="rank"><b>4</b><span>위</span></div>
