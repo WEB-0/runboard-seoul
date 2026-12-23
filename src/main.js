@@ -267,7 +267,7 @@ $('back').onclick=()=>preview(false);
 const key=k=>{
   if(starting||$('shop').open)return;
   if(previewUntil){if(k==='pause'||k==='go')preview(false);return}
-  if(k==='mute')mute();else if(k==='pause')pause(S.mode==='ride');else if(k==='again'){if(S.mode!=='title'){snd.pause(false);start(S.mode==='end'?S.at:here())}}else if(k==='cam'){C.view=(C.view+1)%VIEWS.length}else if(k==='hide')document.body.classList.toggle('clean');else if(k==='go'){if(S.mode==='title')start(0);else if(S.mode==='pause')pause(false);else if(S.mode==='end')start(S.at)}};
+  if(k==='mute')mute();else if(k==='pause')pause(S.mode==='ride');else if(k==='again'){if(S.mode!=='title'){snd.pause(false);start(S.mode==='end'?S.at:here())}}else if(k==='cam'){C.view=(C.view+1)%VIEWS.length}else if(k==='hide'&&S.mode==='ride')document.body.classList.toggle('clean');else if(k==='go'){if(S.mode==='title')start(0);else if(S.mode==='pause')pause(false);else if(S.mode==='end')start(S.at)}};
 ui.onstop=i=>start(i);$('go').onclick=()=>start(0);$('pz').onclick=()=>pause(true);$('resume').onclick=()=>{snd.start();pause(false)};$('again').onclick=()=>{snd.pause(false);start(here())};$('re').onclick=()=>start(S.at);$('r0').onclick=()=>start(0);
 ui.onboard=id=>{sel=id;me.r.board(id);if(bag.has.includes(id)){bag.board=id;keep('board',id)}shop()};$('buy').onclick=()=>{const b=BOARDS.find(b=>b.id===sel);if(!b||bag.has.includes(b.id)||bag.nyang<b.cost)return;bag.nyang-=b.cost;bag.has.push(b.id);bag.board=b.id;keep('nyang',bag.nyang);keep('has',bag.has);keep('board',b.id);snd.start();snd.haechi();shop()};
 $('home').onclick=$('eho').onclick=()=>{snd.pause(false);title()};$('snd').onclick=mute;

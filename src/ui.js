@@ -22,7 +22,7 @@ export class UI{
     if(m)this.set('message',$('msg'),en && /[가-힣]/.test(tr(m)) ? tr('서울을 싣는 중') : tr(m));
   }
   ready(){$('load').classList.add('off');this.b.classList.remove('loading');setTimeout(()=>$('load').hidden=true,950)}
-  mode(m){if(m!=='ride')this.onLeaveRide?.();for(const k of['pause','end'])this.b.classList.toggle(k,m===k);this.b.classList.toggle('home',m==='title');$('title').hidden=m!=='title';$('hud').hidden=!(m==='ride');$('line').hidden=!(m==='title'||m==='ride');$('pause').hidden=m!=='pause';$('end').hidden=m!=='end';if(m==='title'){this.li.forEach(l=>l.classList.remove('on'));this.last.n=-1;$('done').style.width='0';this.card(null)}if(m!=='ride'){$('hint').classList.remove('on');$('note').classList.remove('on');$('count').classList.remove('on');this.b.classList.remove('rush')}}
+  mode(m){if(m!=='ride'){this.onLeaveRide?.();this.b.classList.remove('clean')}for(const k of['pause','end'])this.b.classList.toggle(k,m===k);this.b.classList.toggle('home',m==='title');$('title').hidden=m!=='title';$('hud').hidden=!(m==='ride');$('line').hidden=!(m==='title'||m==='ride');$('pause').hidden=m!=='pause';$('end').hidden=m!=='end';if(m==='title'){this.li.forEach(l=>l.classList.remove('on'));this.last.n=-1;$('done').style.width='0';this.card(null)}if(m!=='ride'){$('hint').classList.remove('on');$('note').classList.remove('on');$('count').classList.remove('on');this.b.classList.remove('rush')}}
   set(k,el,v){if(this.last[k]!==v){this.last[k]=v;el.textContent=v}}
   cls(k,el,c,v){if(this.last[k]!==v){this.last[k]=v;el.classList.toggle(c,v)}}
   again(e,c){e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}
