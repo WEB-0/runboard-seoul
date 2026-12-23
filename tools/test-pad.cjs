@@ -13,6 +13,12 @@ async function test() {
     assert.equal(await pad.isVisible(), false);
     await page.keyboard.press('h');
     assert.equal(await page.locator('#go').isVisible(), true);
+    await page.focus('#garage');
+    await page.keyboard.press('Enter');
+    await page.locator('#shop').waitFor({ state: 'visible' });
+    await page.keyboard.press('Escape');
+    await page.locator('#shop').waitFor({ state: 'hidden', timeout: 3000 });
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'garage');
     await page.tap('#go');
     await pad.waitFor({ state: 'visible' });
     const client = await page.context().newCDPSession(page);
