@@ -83,6 +83,13 @@ async function test() {
     assert.equal(await page.evaluate(() => G.S.mode), 'ride');
     assert.deepEqual(await controls(), [0, false, false]);
     assert.equal(await page.locator('#pz').isVisible(), true);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.G?.ready, null, { timeout: 90000 });
+    assert.equal(await camera.textContent(), '시점 2 / 3');
+    await page.evaluate(() => localStorage.setItem('dokkaebi.view','99'));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.G?.ready, null, { timeout: 90000 });
+    assert.equal(await camera.textContent(), '시점 1 / 3');
     console.log('모바일 방향 전환, 동시 입력, 터치 취소, 제동, 점프, 질주, 일시정지 검사 통과');
   } finally {
     await browser.close();

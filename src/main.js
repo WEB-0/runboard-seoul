@@ -147,6 +147,7 @@ function syncCameraLabel(){
 }
 function nextCamera(){
   C.view=(C.view+1)%VIEWS.length;
+  keep('view',C.view);
   syncCameraLabel();
 }
 $('cameraView').onclick=nextCamera;
@@ -238,6 +239,9 @@ const tick=()=>new Promise(f=>setTimeout(f,0));
   const reset=me.reset.bind(me);me.reset=(s,u,v)=>{const was=me.down;reset(s,u,v);if(!(was>-1&&S.mode==='ride'&&S.time>0))me.s0=s};inp=new Input(cv,k=>key(k));ui.onLeaveRide=inp.resetTouch;
   // 처음 보일 때 끊기지 않게 곳곳을 한 번씩 미리 그린다
   const spots=[5,820,1296,1880,2400,2716,3190,4392];for(let i=0;i<spots.length;i++){ui.load(.90+.10*i/spots.length,'길을 닦는 중');await tick();const s=spots[i];jump(s,2,12,[[4,.4],[7,3],[10,1]]);me.show(.02);for(const q of rv)q.show(.02);C.s=s;C.new=1;C.view=0;chase(.016);setSky(table(KS,s));W.set(s<SWAP?1:2);W.update(0,cam,cam.getWorldDirection(fd),0);dec.begin();tr.update(.016,{s,v:12},W.act,cam.position,{});dec.end();sh.render(scene,cam.position,fd);fl.begin();th.draw(.016,s,cam.position,s<SWAP?1:2,fl,me);fl.spawn(me.pos,V(),{});fl.update(.01);fl.end();if(i===1)fw.burst(V(...place(s+40,0,20)),{n:4});if(i<2){puff.smoke(me.pos,V(),{});puff.spark(me.pos,V())}puff.update(.01);post.render(scene,cam,null,{blur:0,keep:true})}
+  const view=keep('view');
+  if(Number.isInteger(view)&&view>=0&&view<VIEWS.length)C.view=view;
+  syncCameraLabel();
   const s=+Q.get('s');ui.load(1,'');ui.ready();S.fade=0;S.mode='title';me.ai=true;th.reset(0,bag.hae);jump(SHOTS[0][0],2,18,SHOTS[0][6]);ui.mode('title');shop();G.ready=1;last=performance.now();requestAnimationFrame(frame);
   // 게시한 쪽이 새 판으로 바뀌며 다시 열리면, 타던 자리에서 멈춘 채로 이어 준다
   try{const hot=window.claude?.hot;hot?.snapshot(()=>(S.mode==='ride'||S.mode==='pause')&&!me.done?{s:me.s,u:me.u,gaps:rv.map(q=>q.out?null:[q.s-me.s,q.u]),gi:S.gi,from:S.from,time:S.time,pts:S.pts,fire:S.fire,near:S.near,falls:S.falls,coins:S.coins,roofs:S.roofs,turns:S.turns,poofs:S.poofs,slide:S.slide,top:S.top}:{});hot?.ready?.(d=>{if(d?.s>0&&S.mode==='title')start(d.from||0,d)})}catch(e){}
