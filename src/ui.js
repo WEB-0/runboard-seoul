@@ -51,8 +51,17 @@ export class UI{
 // ---------- 입력: 글쇠, 터치, 게임패드를 같은 모양으로
 export class Input{
   constructor(el,on){this.k=new Set();this.on=on;this.touch=false;this.tx=null;this.t={st:0,slide:false,brake:false};this.hop=0;this.fire=0;const MAP={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',Space:'j',ShiftLeft:'s',ShiftRight:'s',KeyE:'s'};
-    addEventListener('keydown',e=>{const m=MAP[e.code];if(m){if(e.target.closest?.('button')&&e.code==='Space')return;this.k.add(m);e.preventDefault()}else if(!e.repeat&&!e.metaKey&&!e.ctrlKey){const q={KeyP:'pause',Escape:'pause',KeyR:'again',KeyM:'mute',KeyC:'cam',KeyH:'hide',Enter:'go',NumpadEnter:'go'}[e.code];if(q&&!(q==='go'&&e.target.closest?.('button,li,a[href]'))){on(q);if(q!=='mute')e.preventDefault()}}});
-    addEventListener('keyup',e=>{const m=MAP[e.code];if(m)this.k.delete(m)});
+    // 같은 동작에 연결된 다른 키가 아직 눌려 있을 수 있다.
+    const heldCodes=new Set();
+    addEventListener('keydown',e=>{
+      if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.defaultPrevented)return;
+      const m=MAP[e.code];if(m){if(e.target.closest?.('button')&&e.code==='Space')return;heldCodes.add(e.code);this.k.add(m);e.preventDefault()}else if(!e.repeat){const q={KeyP:'pause',Escape:'pause',KeyR:'again',KeyM:'mute',KeyC:'cam',KeyH:'hide',Enter:'go',NumpadEnter:'go'}[e.code];if(q&&!(q==='go'&&e.target.closest?.('button,li,a[href]'))){on(q);if(q!=='mute')e.preventDefault()}}});
+    addEventListener('keyup',e=>{
+      if(!heldCodes.delete(e.code))return;
+      const m=MAP[e.code];
+      for(const code of heldCodes)if(MAP[code]===m)return;
+      this.k.delete(m);
+    });
     const P=new Map();
     this.padKeys=new Set();
     const pad=$('pad');
@@ -104,7 +113,7 @@ export class Input{
       this.t={st:0,slide:false,brake:false};
       this.hop=this.fire=0;
     };
-    addEventListener('blur',()=>{this.k.clear();this.resetTouch()});
+    addEventListener('blur',()=>{heldCodes.clear();this.k.clear();this.resetTouch()});
     el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;this.touch=true;document.body.classList.add('tap');el.setPointerCapture?.(e.pointerId);const left=e.clientX<innerWidth*.5,p={x:e.clientX,y:e.clientY,left};P.set(e.pointerId,p);if(!left)p.w=setTimeout(()=>{if(P.has(e.pointerId)&&!p.done)this.t.slide=true},110);e.preventDefault()});
     el.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;if(p.left){const w=Math.min(110,innerWidth*.17);this.t.st=clamp((e.clientX-p.x)/w,-1,1);if(e.clientX-p.x>w*1.25)p.x=e.clientX-w*1.25;if(p.x-e.clientX>w*1.25)p.x=e.clientX+w*1.25}else if(!p.done&&p.y-e.clientY>30){p.done=1;this.t.slide=false;this.hop=.14}else if(!p.done&&e.clientY-p.y>40){p.done=1;this.t.brake=true;this.t.slide=false}});
     const release=e=>{
