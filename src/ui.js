@@ -8,7 +8,11 @@ export const PLACES=[[10,'남산','N서울타워 아래에서 내기 시작'],[8
 // 달린 거리만큼 해가 진다: 거리 -> 시각(분)
 const CLK=[[0,18*60+32],[1450,19*60+4],[1822,19*60+20],[2600,19*60+37],[3800,19*60+58],[4850,20*60+16]];
 export const clock=s=>{let i=0;while(i<CLK.length-2&&s>CLK[i+1][0])i++;const a=CLK[i],b=CLK[i+1],m=Math.round(mix(a[1],b[1],clamp((s-a[0])/(b[0]-a[0]),0,1)));return en ? `${Math.floor(m/60)-12}:${String(m%60).padStart(2,"0")} PM` : `오후 ${Math.floor(m/60)-12}시 ${m%60}분`};
-export const mmss=t=>en ? `${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,"0")}` : `${Math.floor(t/60)}분 ${(t%60).toFixed(1).padStart(4,'0')}초`;
+export const mmss=t=>{
+  const tenths=Math.round(t*10),minutes=Math.floor(tenths/600);
+  const seconds=((tenths%600)/10).toFixed(1).padStart(4,'0');
+  return en ? `${minutes}:${seconds}` : `${minutes}분 ${seconds}초`;
+};
 export const won=n=>Math.round(n).toLocaleString('ko-KR');
 export class UI{
   constructor(){this.b=document.body;this.spd=$('spd').firstElementChild;this.pts=$('pts').querySelector('b');this.mul=$('mul');this.t={};this.fi=[...$('fire').querySelectorAll('i')];this.ch=$('chain').firstElementChild;const ol=$('stops');STOPS.forEach((s,i)=>{const li=document.createElement('li');li.textContent=tr(s[0]);li.style.left=(i===STOPS.length-1?100:s[1]/FINISH*100)+'%';li.tabIndex=0;li.setAttribute('role','button');const go=()=>{if(this.b.classList.contains('home'))this.onstop?.(i)};li.onclick=go;li.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.isComposing){
