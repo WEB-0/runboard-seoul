@@ -66,7 +66,7 @@ export class Input{
     // 같은 동작에 연결된 다른 키가 아직 눌려 있을 수 있다.
     const heldCodes=new Set();
     addEventListener('keydown',e=>{
-      if($('shop').open)return;
+      if($('shop')?.open)return;
       if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.defaultPrevented)return;
       const m=MAP[e.code];if(m){if(e.repeat&&!heldCodes.has(e.code))return;if(e.target.closest?.('button')&&e.code==='Space')return;heldCodes.add(e.code);this.k.add(m);e.preventDefault()}else if(!e.repeat){const q={KeyP:'pause',Escape:'pause',KeyR:'again',KeyM:'mute',KeyC:'cam',KeyH:'hide',Enter:'go',NumpadEnter:'go'}[e.code];if(q&&!(q==='go'&&e.target.closest?.('button,li,a[href]'))){on(q);if(q!=='mute')e.preventDefault()}}});
     addEventListener('keyup',e=>{
@@ -146,6 +146,24 @@ export class Input{
   down(key){return this.k.has(key)||this.padKeys.has(key)}
   // 한 걸음마다 읽는다. 웅크리기는 크게 꺾지 않는 동안 저절로 된다
   read(dt=.016){const t=this.t;let st=Number(this.down('r'))-Number(this.down('l')),rush=this.down('u'),brake=this.down('d'),slide=this.down('s'),jump=this.down('j');if(!st&&t.st)st=t.st;slide=slide||t.slide;brake=brake||t.brake;if(this.hop>0){this.hop-=dt;jump=true}if(this.fire>0){this.fire-=dt;rush=true}
-    const gp=navigator.getGamepads?.()||[];for(const g of gp){if(!g||g.axes.length<2)continue;const x=g.axes[0],b=i=>g.buttons[i]?.pressed;if(Math.abs(x)>.14&&!st)st=Math.sign(x)*(Math.abs(x)-.14)/.86;if(b(7)||b(2))rush=true;if(b(6)||g.axes[1]>.6)brake=true;if(b(1)||b(5))slide=true;if(b(0))jump=true;if(b(9)&&!this.gs)this.on('go');this.gs=b(9)}
+    const gp=navigator.getGamepads?.()||[];
+    let startHeld=false;
+    for(const g of gp){
+      if(!g)continue;
+      const b=i=>!!g.buttons[i]?.pressed, x=g.axes[0]??0;
+      if(g.mapping==='standard'){
+        if(!st)st=Number(b(15))-Number(b(14));
+        if(b(12))rush=true;
+        if(b(13))brake=true;
+      }
+      if(Math.abs(x)>.14&&!st)st=Math.sign(x)*(Math.abs(x)-.14)/.86;
+      if(b(7)||b(2))rush=true;
+      if(b(6)||g.axes[1]>.6)brake=true;
+      if(b(1)||b(5))slide=true;
+      if(b(0))jump=true;
+      if(b(9))startHeld=true;
+    }
+    if(startHeld&&!this.gs)this.on('go');
+    this.gs=startHeld;
     return{steer:st,tuck:!brake&&!slide&&Math.abs(st)<.35,brake,slide,jump,rush}}
 }

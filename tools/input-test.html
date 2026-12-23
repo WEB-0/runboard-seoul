@@ -9,7 +9,22 @@ const result = document.querySelector('#result');
 const failures = [];
 // 합성 이벤트에는 실제 포인터 캡처가 없으므로 EventTarget으로 경주 화면을 대신한다.
 const surface = new EventTarget();
-const input = new Input(surface, () => {});
+let starts = 0;
+const input = new Input(surface, action => { if(action==='go') starts++; });
+const padWith = (...keys) => ({mapping:'standard', axes:[], buttons:Array.from({length:16},(_,i)=>({pressed:keys.includes(i)}))});
+let pads = [padWith(9,12,14),padWith()];
+Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>pads});
+const left=input.read();
+check(left.steer===-1 && left.rush,'십자키 왼쪽과 위');
+input.read();
+check(starts===1,'두 번째 패드가 있어도 시작은 한 번만 실행');
+pads=[padWith(13,15)];
+const right=input.read();
+check(right.steer===1 && right.brake,'십자키 오른쪽과 아래');
+pads=[padWith(9)];
+input.read();
+check(starts===2,'시작 키를 다시 누르면 실행');
+delete navigator.getGamepads;
 function touch(type, id = 1, x = 0.8, y = 20) {
   surface.dispatchEvent(new PointerEvent(type, {
     pointerId: id, pointerType: 'touch', clientX: innerWidth * x, clientY: y,
