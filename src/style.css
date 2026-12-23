@@ -251,3 +251,6 @@ html:lang(en) body:not(.home) #stops li.on{left:50%!important}
   #go{font-size:16px}
   html:lang(en) body.home #stops li:nth-child(n){font-size:9px}
 }
+
+#demoGo{display:none}
+body.preview #demoGo{display:block;position:fixed;z-index:10;pointer-events:auto;left:max(5vw,var(--l));top:calc(var(--t) + clamp(14px,4vh,48px));padding:0 16px;background:var(--gold);color:#101928;border-radius:24px;font:bold 15px/44px sans-serif}
