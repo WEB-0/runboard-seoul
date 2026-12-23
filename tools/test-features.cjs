@@ -28,6 +28,15 @@ const assert = require('node:assert/strict');
     await page.click('#close');
     await page.waitForSelector('#boards li:first-child.on',{state:'attached',timeout:3000});
     assert.equal(await page.evaluate(()=>G.bag.board),'pine');
+    await page.focus('#stops li:nth-child(2)');
+    await press('Space');
+    await page.waitForFunction(()=>G.S.mode==='ride',null,{timeout:5000});
+    assert.equal(await page.evaluate(()=>G.S.from),1);
+    assert.equal(await page.locator('#stops [tabindex="0"]').count(),0);
+    await press('Escape');
+    await page.click('#home');
+    await page.waitForSelector('#go');
+    assert.ok(await page.locator('#stops [tabindex="0"]').count()>1);
     // NEXT
     assert.deepEqual(errors, []);
     console.log('Passed');
