@@ -54,6 +54,7 @@ export class Input{
     // 같은 동작에 연결된 다른 키가 아직 눌려 있을 수 있다.
     const heldCodes=new Set();
     addEventListener('keydown',e=>{
+      if($('shop').open)return;
       if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.defaultPrevented)return;
       const m=MAP[e.code];if(m){if(e.target.closest?.('button')&&e.code==='Space')return;heldCodes.add(e.code);this.k.add(m);e.preventDefault()}else if(!e.repeat){const q={KeyP:'pause',Escape:'pause',KeyR:'again',KeyM:'mute',KeyC:'cam',KeyH:'hide',Enter:'go',NumpadEnter:'go'}[e.code];if(q&&!(q==='go'&&e.target.closest?.('button,li,a[href]'))){on(q);if(q!=='mute')e.preventDefault()}}});
     addEventListener('keyup',e=>{
