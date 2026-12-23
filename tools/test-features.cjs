@@ -1,0 +1,29 @@
+// Start a local HTTP server at the project root. Requires Chrome and playwright-core.
+const { chromium } = require('playwright-core');
+const assert = require('node:assert/strict');
+
+(async () => {
+  const browser = await chromium.launch({ channel:'chrome', args:['--enable-unsafe-swiftshader'] });
+  try {
+    const page = await browser.newPage({ viewport:{width:960,height:600} });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.setDefaultTimeout(60000);
+    const ready = () => page.waitForFunction(() => document.querySelector('#play:enabled'));
+    const visible = id => page.locator(id).isVisible();
+    const press = key => page.keyboard.press(key);
+    await page.goto(process.argv[2] || 'http://127.0.0.1:18381/');
+    await page.waitForFunction(()=>window.G?.ready);
+    await page.click('#garage');
+    await page.focus('#boards li:nth-child(2) button');
+    await press('Enter');
+    assert.equal(await page.locator('#boards button[aria-pressed=true]:focus').count(),1);
+    await press('Tab');
+    assert.equal(await page.locator('#boards li:nth-child(3) button:focus').count(),1);
+    await press('Escape');
+    await page.waitForSelector('#shop',{state:'hidden'});
+    // NEXT
+    assert.deepEqual(errors, []);
+    console.log('Passed');
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });
