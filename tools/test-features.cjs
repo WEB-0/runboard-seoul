@@ -62,6 +62,15 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(()=>G.S.mode==='ride',null,{timeout:5000});
     assert.equal(await page.evaluate(()=>G.S.from),0);
     assert.ok(!await visible('#demoGo'));
+    await press('Escape');
+    const focused=()=>page.evaluate(()=>document.activeElement.id);
+    assert.equal(await focused(),'resume');
+    await press('Enter');
+    assert.equal(await page.evaluate(()=>G.S.mode),'ride');
+    await press('Escape');
+    await page.click('#home');
+    await page.waitForSelector('#go');
+    assert.equal(await focused(),'go');
     // NEXT
     assert.deepEqual(errors, []);
     console.log('Passed');

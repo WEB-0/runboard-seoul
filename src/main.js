@@ -154,7 +154,7 @@ function refreshRecords(){
     li.setAttribute('aria-label',li.textContent+' · '+li.title);
   });
 }
-const title=()=>{if(starting)return;cut(()=>{S.mode='title';S.out=false;me.ai=true;S.shot=0;S.shotT=0;fw.clear();S.jet=.25;S.jn=0;th.reset(0,bag.hae);sel=bag.board;me.r.board(sel);const q=SHOTS[0];jump(q[0],2,18,q[6]);ui.mode('title');refreshRecords();shop()})};
+const title=()=>{if(starting)return;cut(()=>{S.mode='title';S.out=false;me.ai=true;S.shot=0;S.shotT=0;fw.clear();S.jet=.25;S.jn=0;th.reset(0,bag.hae);sel=bag.board;me.r.board(sel);const q=SHOTS[0];jump(q[0],2,18,q[6]);ui.mode('title');refreshRecords();shop();$('go').focus({preventScroll:true})})};
 const GRID=[[3.2,-2.0],[6.4,1.7],[9.6,-1.5]],ROLL=[[24,2.4],[13,-1.6],[-9,2.6]];
 const start=(i,back)=>{
   if(starting)return;
@@ -170,7 +170,7 @@ function nextCamera(){
   syncCameraLabel();
 }
 $('cameraView').onclick=nextCamera;
-const pause=b=>{if(starting)return;if(b&&S.mode==='ride'){S.mode='pause';syncCameraLabel();ui.mode('pause');snd.pause(true)}else if(!b&&S.mode==='pause'){inp.resetControls();S.mode='ride';ui.mode('ride');snd.pause(false);cv.focus({preventScroll:true})}};
+const pause=b=>{if(starting)return;if(b&&S.mode==='ride'){S.mode='pause';syncCameraLabel();ui.mode('pause');$('resume').focus({preventScroll:true});snd.pause(true)}else if(!b&&S.mode==='pause'){inp.resetControls();S.mode='ride';ui.mode('ride');snd.pause(false);cv.focus({preventScroll:true})}};
 // 지금 자리에서 가장 가까운 앞 구간
 const here=()=>{let k=S.from;STOPS.forEach((q,i)=>{if(me.s>=q[2]-6)k=Math.max(k,i)});return k};
 const sums=(t0)=>[['걸린 시간',mmss(S.time),t0],['주운 엽전',S.coins+'닢'],['지붕 딛기',S.roofs+'번'],['공중돌기',S.turns+'바퀴'],['스친 차',S.near+'대'],['엽전이 된 차',S.poofs+'대'],['넘어진 횟수',S.falls+'번'],['가장 빨랐을 때',Math.round(S.top*3.6)+' km/h'],['번 엽전',won(S.pts)+'냥']].filter(q=>!/^0[가-힣]/.test(q[1])).map(q=>q.filter(v=>v!==undefined&&v!==''));
