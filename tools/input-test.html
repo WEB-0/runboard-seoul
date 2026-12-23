@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>런보드 서울 터치 입력 검사</title>
+<title>런보드 서울 키보드·터치 입력 검사</title>
 <pre id="result">검사 중</pre>
 <script type="module">
 import { Input } from '../src/ui.js';
@@ -18,6 +18,25 @@ function touch(type, id = 1, x = 0.8, y = 20) {
 function check(ok, name) {
   if (!ok) failures.push(name);
 }
+function key(type, code, mods = {}) {
+  return window.dispatchEvent(new KeyboardEvent(type, { code, cancelable: true, ...mods }));
+}
+for (const [first, second, action] of [['KeyA', 'ArrowLeft', 'l'], ['ShiftLeft', 'KeyE', 's'], ['KeyW', 'ArrowUp', 'u']]) {
+  key('keydown', first);
+  key('keydown', second);
+  key('keydown', second, { repeat: true });
+  key('keyup', first);
+  check(input.down(action), second + '를 누른 동안 동작 유지');
+  key('keyup', second);
+  check(!input.down(action), second + ' 해제');
+}
+for (const mod of ['metaKey', 'ctrlKey']) {
+  check(key('keydown', 'KeyS', { [mod]: true }) && !input.down('d'), mod + ' 단축키 보존');
+  key('keyup', 'KeyS');
+}
+key('keydown', 'KeyD');
+window.dispatchEvent(new Event('blur'));
+check(!input.down('r'), '창 전환 후 방향키 해제');
 const hold = () => new Promise(resolve => setTimeout(resolve, 160));
 const blur = () => window.dispatchEvent(new Event('blur'));
 
