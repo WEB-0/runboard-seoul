@@ -58,6 +58,16 @@ async function test() {
     await page.keyboard.press('Escape');
     await pad.waitFor({ state: 'hidden' });
     await touch('touchEnd');
+    const camera = page.locator('#cameraView');
+    assert.equal(await camera.count(), 1);
+    const initial = await page.evaluate(() => G.C.view);
+    for (let i = 1; i <= 3; i++) {
+      await camera.tap();
+      assert.equal(await page.evaluate(() => G.C.view), (initial + i) % 3);
+      assert.equal(await page.evaluate(() => G.S.mode), 'pause');
+    }
+    await page.keyboard.press('c');
+    assert.equal(await camera.textContent(), '시점 2 / 3');
     await page.tap('#resume');
     assert.deepEqual(await controls(), [0, false, false]);
     assert.equal(await pad.locator('.pressed').count(), 0);

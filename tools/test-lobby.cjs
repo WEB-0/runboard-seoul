@@ -53,6 +53,7 @@ async function test() {
     await page.waitForSelector('#stops li:last-child.on');
     await page.tap('#pz');
     assert.equal(await page.innerText('#resume'), 'Resume');
+    assert.match(await page.innerText('#cameraView'), /^Camera [123] \/ 3$/);
     await page.tap('#snd');
     assert.equal(await page.evaluate(() => G.snd.on), true);
     await page.tap('#home');
