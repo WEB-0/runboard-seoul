@@ -161,6 +161,16 @@ const start=(i,back)=>{
   starting=true;
   snd.start();cv.focus({preventScroll:true});S.from=i;S.at=i;cut(()=>{starting=false;Object.assign(S,{mode:'ride',time:0,pts:0,mul:1,ch:0,slide:0,near:0,falls:0,top:0,seg:0,fin:0,boom:0,hint:0,fire:bag.board==='gold'?3:1,hold:0,out:false,rc:0,ru:0,coins:0,roofs:0,turns:0,poofs:0,found:0,zap:null,win:false,res:null,rl:null,said:0,perf:0});sel=bag.board;me.r.board(sel);me.leap=bag.board==='jagae'?1.16:1;me.ai=false;th.reset(0,bag.hae);const s=STOPS[i][2];S.gi=GATES.filter(g=>g<s+4).length;const n=3-S.gi;if(i===0){jump(4,1.7,0,GRID);C.intro=1;S.hold=3.3;S.beat=3}else jump(s,1.6,16,ROLL.slice(0,n));let k=0;PLACES.forEach((p,j)=>{if(p[0]<=me.s+34)k=j+1});S.card=k;fw.clear();S.jet=.25;S.jn=0;
   if(back){C.intro=0;S.hold=0;const{s,u,gaps,...o}=back;Object.assign(S,o);jump(s,u,12,gaps);S.card=PLACES.filter(p=>p[0]<=s).length;S.hint=HINTS.length}S.rank=1+alive().filter(q=>q.s>me.s).length;ui.last.r=0;ui.mode('ride');S.pc=PLACES[Math.max(0,k-1)];if(back)pause(true);else if(i)setTimeout(()=>{if(S.mode==='ride')ui.card(S.pc,me.s)},400)},.24)};
+function syncPadSide(){
+  const right=document.body.classList.contains('pad-right');
+  $('padSide').hidden=!document.body.classList.contains('tap');
+  $('padSide').textContent=en?(right?'Steering on right':'Steering on left'):(right?'조향 오른쪽':'조향 왼쪽');
+}
+document.body.classList.toggle('pad-right',keep('rightPad')===true);
+$('padSide').onclick=()=>{
+  keep('rightPad',document.body.classList.toggle('pad-right'));
+  syncPadSide();
+};
 function syncCameraLabel(){
   $('cameraView').textContent=(en?'Camera ':'시점 ')+(C.view+1)+' / '+VIEWS.length;
 }
@@ -170,7 +180,7 @@ function nextCamera(){
   syncCameraLabel();
 }
 $('cameraView').onclick=nextCamera;
-const pause=b=>{if(starting)return;if(b&&S.mode==='ride'){S.mode='pause';syncCameraLabel();ui.mode('pause');$('resume').focus({preventScroll:true});snd.pause(true)}else if(!b&&S.mode==='pause'){inp.resetControls();S.mode='ride';ui.mode('ride');snd.pause(false);cv.focus({preventScroll:true})}};
+const pause=b=>{if(starting)return;if(b&&S.mode==='ride'){S.mode='pause';syncPadSide();syncCameraLabel();ui.mode('pause');$('resume').focus({preventScroll:true});snd.pause(true)}else if(!b&&S.mode==='pause'){inp.resetControls();S.mode='ride';ui.mode('ride');snd.pause(false);cv.focus({preventScroll:true})}};
 // 지금 자리에서 가장 가까운 앞 구간
 const here=()=>{let k=S.from;STOPS.forEach((q,i)=>{if(me.s>=q[2]-6)k=Math.max(k,i)});return k};
 const sums=(t0)=>[['걸린 시간',mmss(S.time),t0],['주운 엽전',S.coins+'닢'],['지붕 딛기',S.roofs+'번'],['공중돌기',S.turns+'바퀴'],['스친 차',S.near+'대'],['엽전이 된 차',S.poofs+'대'],['넘어진 횟수',S.falls+'번'],['가장 빨랐을 때',Math.round(S.top*3.6)+' km/h'],['번 엽전',won(S.pts)+'냥']].filter(q=>!/^0[가-힣]/.test(q[1])).map(q=>q.filter(v=>v!==undefined&&v!==''));
