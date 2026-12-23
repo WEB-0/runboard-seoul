@@ -22,6 +22,12 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#boards li:nth-child(3) button:focus').count(),1);
     await press('Escape');
     await page.waitForSelector('#shop',{state:'hidden'});
+    await page.waitForSelector('#boards li:first-child.on',{state:'attached',timeout:3000});
+    await page.click('#garage');
+    await page.click('#boards li:nth-child(2) button');
+    await page.click('#close');
+    await page.waitForSelector('#boards li:first-child.on',{state:'attached',timeout:3000});
+    assert.equal(await page.evaluate(()=>G.bag.board),'pine');
     // NEXT
     assert.deepEqual(errors, []);
     console.log('Passed');
