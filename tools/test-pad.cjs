@@ -59,6 +59,15 @@ async function test() {
     await page.tap('#resume');
     assert.deepEqual(await controls(), [0, false, false]);
     assert.equal(await pad.locator('.pressed').count(), 0);
+    await page.keyboard.down('ArrowLeft');
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    assert.equal(await page.evaluate(() => G.S.mode), 'pause');
+    await page.keyboard.up('ArrowLeft');
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    assert.equal(await page.evaluate(() => G.S.mode), 'pause');
+    await page.tap('#resume');
+    assert.equal(await page.evaluate(() => G.S.mode), 'ride');
+    assert.deepEqual(await controls(), [0, false, false]);
     console.log('모바일 방향 전환, 동시 입력, 터치 취소, 제동, 점프, 질주, 일시정지 검사 통과');
   } finally {
     await browser.close();
