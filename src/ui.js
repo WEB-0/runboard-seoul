@@ -56,7 +56,7 @@ export class Input{
     addEventListener('keydown',e=>{
       if($('shop').open)return;
       if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.defaultPrevented)return;
-      const m=MAP[e.code];if(m){if(e.target.closest?.('button')&&e.code==='Space')return;heldCodes.add(e.code);this.k.add(m);e.preventDefault()}else if(!e.repeat){const q={KeyP:'pause',Escape:'pause',KeyR:'again',KeyM:'mute',KeyC:'cam',KeyH:'hide',Enter:'go',NumpadEnter:'go'}[e.code];if(q&&!(q==='go'&&e.target.closest?.('button,li,a[href]'))){on(q);if(q!=='mute')e.preventDefault()}}});
+      const m=MAP[e.code];if(m){if(e.repeat&&!heldCodes.has(e.code))return;if(e.target.closest?.('button')&&e.code==='Space')return;heldCodes.add(e.code);this.k.add(m);e.preventDefault()}else if(!e.repeat){const q={KeyP:'pause',Escape:'pause',KeyR:'again',KeyM:'mute',KeyC:'cam',KeyH:'hide',Enter:'go',NumpadEnter:'go'}[e.code];if(q&&!(q==='go'&&e.target.closest?.('button,li,a[href]'))){on(q);if(q!=='mute')e.preventDefault()}}});
     addEventListener('keyup',e=>{
       if(!heldCodes.delete(e.code))return;
       const m=MAP[e.code];
@@ -114,7 +114,8 @@ export class Input{
       this.t={st:0,slide:false,brake:false};
       this.hop=this.fire=0;
     };
-    addEventListener('blur',()=>{heldCodes.clear();this.k.clear();this.resetTouch()});
+    this.resetControls=()=>{heldCodes.clear();this.k.clear();this.resetTouch()};
+    addEventListener('blur',this.resetControls);
     el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;this.touch=true;document.body.classList.add('tap');el.setPointerCapture?.(e.pointerId);const left=e.clientX<innerWidth*.5,p={x:e.clientX,y:e.clientY,left};P.set(e.pointerId,p);if(!left)p.w=setTimeout(()=>{if(P.has(e.pointerId)&&!p.done)this.t.slide=true},110);e.preventDefault()});
     el.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;if(p.left){const w=Math.min(110,innerWidth*.17);this.t.st=clamp((e.clientX-p.x)/w,-1,1);if(e.clientX-p.x>w*1.25)p.x=e.clientX-w*1.25;if(p.x-e.clientX>w*1.25)p.x=e.clientX+w*1.25}else if(!p.done&&p.y-e.clientY>30){p.done=1;this.t.slide=false;this.hop=.14}else if(!p.done&&e.clientY-p.y>40){p.done=1;this.t.brake=true;this.t.slide=false}});
     const release=e=>{

@@ -151,7 +151,7 @@ function nextCamera(){
   syncCameraLabel();
 }
 $('cameraView').onclick=nextCamera;
-const pause=b=>{if(starting)return;if(b&&S.mode==='ride'){S.mode='pause';syncCameraLabel();ui.mode('pause');snd.pause(true)}else if(!b&&S.mode==='pause'){S.mode='ride';ui.mode('ride');snd.pause(false);cv.focus({preventScroll:true})}};
+const pause=b=>{if(starting)return;if(b&&S.mode==='ride'){S.mode='pause';syncCameraLabel();ui.mode('pause');snd.pause(true)}else if(!b&&S.mode==='pause'){inp.resetControls();S.mode='ride';ui.mode('ride');snd.pause(false);cv.focus({preventScroll:true})}};
 // 지금 자리에서 가장 가까운 앞 구간
 const here=()=>{let k=S.from;STOPS.forEach((q,i)=>{if(me.s>=q[2]-6)k=Math.max(k,i)});return k};
 const sums=(t0)=>[['걸린 시간',mmss(S.time),t0],['주운 엽전',S.coins+'닢'],['지붕 딛기',S.roofs+'번'],['공중돌기',S.turns+'바퀴'],['스친 차',S.near+'대'],['엽전이 된 차',S.poofs+'대'],['넘어진 횟수',S.falls+'번'],['가장 빨랐을 때',Math.round(S.top*3.6)+' km/h'],['번 엽전',won(S.pts)+'냥']].filter(q=>!/^0[가-힣]/.test(q[1])).map(q=>q.filter(v=>v!==undefined&&v!==''));
@@ -236,7 +236,7 @@ const tick=()=>new Promise(f=>setTimeout(f,0));
   await loadSky();await loadSurfaces();scene.add(skyMesh());W=await build(scene,sh,t=>{base=t||base});const[RM,...VM]=await Promise.all([model('rider'),...KINDS.map(model)]);await say('불을 켜는 중');W.finish();await tick();buildRoad(W.L,(m,s)=>{const g=s<SWAP?1:2,[a,b]=m.userData.s;W.groups[g].add(m);if(b>SWAP-45&&a<SWAP+40){const c=new T.Mesh(m.geometry,m.material);W.groups[3-g].add(c)}});pet=petals(coarse?700:1500);scene.add(pet.mesh);
   try{await Promise.race([document.fonts.load('800 80px SeoulNamsan','김서방빗자루부지깽이절굿공'),new Promise(f=>setTimeout(f,2500))])}catch(e){}
   dec=new Decals(scene);skid=new Skids(scene);puff=new Puffs(scene);fw=new Fireworks(scene,coarse?4500:9000);fl=new Flames(scene);th=new Things(scene,sh,W,W.M.haechi?.parts.main);th.on=found;tr=new Traffic(Object.fromEntries(KINDS.map((k,i)=>[k,VM[i]])),scene,sh,W.L,dec);me=new Skater(new Rider(RM,scene,sh),{ai:true,on:events});GOBLINS.forEach((g,i)=>{const q=new Skater(new Rider(RM,scene,sh,{pal:g,kind:i}),{ai:true});q.i=i;rv.push(q)});me.r.board(sel);ui.cast(GOBLINS,GATES);
-  const reset=me.reset.bind(me);me.reset=(s,u,v)=>{const was=me.down;reset(s,u,v);if(!(was>-1&&S.mode==='ride'&&S.time>0))me.s0=s};inp=new Input(cv,k=>key(k));ui.onLeaveRide=inp.resetTouch;
+  const reset=me.reset.bind(me);me.reset=(s,u,v)=>{const was=me.down;reset(s,u,v);if(!(was>-1&&S.mode==='ride'&&S.time>0))me.s0=s};inp=new Input(cv,k=>key(k));ui.onLeaveRide=inp.resetControls;
   // 처음 보일 때 끊기지 않게 곳곳을 한 번씩 미리 그린다
   const spots=[5,820,1296,1880,2400,2716,3190,4392];for(let i=0;i<spots.length;i++){ui.load(.90+.10*i/spots.length,'길을 닦는 중');await tick();const s=spots[i];jump(s,2,12,[[4,.4],[7,3],[10,1]]);me.show(.02);for(const q of rv)q.show(.02);C.s=s;C.new=1;C.view=0;chase(.016);setSky(table(KS,s));W.set(s<SWAP?1:2);W.update(0,cam,cam.getWorldDirection(fd),0);dec.begin();tr.update(.016,{s,v:12},W.act,cam.position,{});dec.end();sh.render(scene,cam.position,fd);fl.begin();th.draw(.016,s,cam.position,s<SWAP?1:2,fl,me);fl.spawn(me.pos,V(),{});fl.update(.01);fl.end();if(i===1)fw.burst(V(...place(s+40,0,20)),{n:4});if(i<2){puff.smoke(me.pos,V(),{});puff.spark(me.pos,V())}puff.update(.01);post.render(scene,cam,null,{blur:0,keep:true})}
   const view=keep('view');
