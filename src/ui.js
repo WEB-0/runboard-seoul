@@ -11,7 +11,9 @@ export const clock=s=>{let i=0;while(i<CLK.length-2&&s>CLK[i+1][0])i++;const a=C
 export const mmss=t=>en ? `${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,"0")}` : `${Math.floor(t/60)}분 ${(t%60).toFixed(1).padStart(4,'0')}초`;
 export const won=n=>Math.round(n).toLocaleString('ko-KR');
 export class UI{
-  constructor(){this.b=document.body;this.spd=$('spd').firstElementChild;this.pts=$('pts').querySelector('b');this.mul=$('mul');this.t={};this.fi=[...$('fire').querySelectorAll('i')];this.ch=$('chain').firstElementChild;const ol=$('stops');STOPS.forEach((s,i)=>{const li=document.createElement('li');li.textContent=tr(s[0]);li.style.left=(i===STOPS.length-1?100:s[1]/FINISH*100)+'%';li.tabIndex=0;li.setAttribute('role','button');const go=()=>{if(this.b.classList.contains('home'))this.onstop?.(i)};li.onclick=go;li.onkeydown=e=>{if(e.key==='Enter'){e.stopPropagation();go()}};ol.append(li)});this.li=[...ol.children];this.last={}}
+  constructor(){this.b=document.body;this.spd=$('spd').firstElementChild;this.pts=$('pts').querySelector('b');this.mul=$('mul');this.t={};this.fi=[...$('fire').querySelectorAll('i')];this.ch=$('chain').firstElementChild;const ol=$('stops');STOPS.forEach((s,i)=>{const li=document.createElement('li');li.textContent=tr(s[0]);li.style.left=(i===STOPS.length-1?100:s[1]/FINISH*100)+'%';li.tabIndex=0;li.setAttribute('role','button');const go=()=>{if(this.b.classList.contains('home'))this.onstop?.(i)};li.onclick=go;li.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.isComposing){
+    e.preventDefault();e.stopPropagation();if(!e.repeat)go()
+  }};ol.append(li)});this.li=[...ol.children];this.last={}}
   load(p,m){
     const percent=Math.round(p*100);
     if(this.last.progress!==percent){
@@ -22,7 +24,12 @@ export class UI{
     if(m)this.set('message',$('msg'),en && /[가-힣]/.test(tr(m)) ? tr('서울을 싣는 중') : tr(m));
   }
   ready(){$('load').classList.add('off');this.b.classList.remove('loading');setTimeout(()=>$('load').hidden=true,950)}
-  mode(m){if(m!=='ride'){this.onLeaveRide?.();this.b.classList.remove('clean')}for(const k of['pause','end'])this.b.classList.toggle(k,m===k);this.b.classList.toggle('home',m==='title');$('title').hidden=m!=='title';$('hud').hidden=!(m==='ride');$('line').hidden=!(m==='title'||m==='ride');$('pause').hidden=m!=='pause';$('end').hidden=m!=='end';if(m==='title'){this.li.forEach(l=>l.classList.remove('on'));this.last.n=-1;$('done').style.width='0';this.card(null)}if(m!=='ride'){$('hint').classList.remove('on');$('note').classList.remove('on');$('count').classList.remove('on');this.b.classList.remove('rush')}}
+  mode(m){if(m!=='ride'){this.onLeaveRide?.();this.b.classList.remove('clean')}for(const k of['pause','end'])this.b.classList.toggle(k,m===k);this.b.classList.toggle('home',m==='title');$('title').hidden=m!=='title';$('hud').hidden=!(m==='ride');$('line').hidden=!(m==='title'||m==='ride');
+    this.li.forEach(li=>{
+      li.tabIndex=m==='title'?0:-1;
+      if(m==='title')li.setAttribute('role','button');else li.removeAttribute('role');
+    });
+    $('pause').hidden=m!=='pause';$('end').hidden=m!=='end';if(m==='title'){this.li.forEach(l=>l.classList.remove('on'));this.last.n=-1;$('done').style.width='0';this.card(null)}if(m!=='ride'){$('hint').classList.remove('on');$('note').classList.remove('on');$('count').classList.remove('on');this.b.classList.remove('rush')}}
   set(k,el,v){if(this.last[k]!==v){this.last[k]=v;el.textContent=v}}
   cls(k,el,c,v){if(this.last[k]!==v){this.last[k]=v;el.classList.toggle(c,v)}}
   again(e,c){e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}
