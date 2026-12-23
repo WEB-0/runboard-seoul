@@ -262,6 +262,12 @@ $('lang').onclick=()=>{
 };
 $('garage').onclick=()=>{if(!starting)$('shop').showModal()};
 $('close').onclick=()=>$('shop').close();
+$('shop').addEventListener('close',()=>{
+  if(sel===bag.board)return;
+  sel=bag.board;
+  me.r.board(sel);
+  shop();
+});
 
 // Keep the title simulation running so a preview never earns coins or changes race progress.
 let previewUntil=0;
