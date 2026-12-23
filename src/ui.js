@@ -51,7 +51,7 @@ export class UI{
 // ---------- 입력: 글쇠, 터치, 게임패드를 같은 모양으로
 export class Input{
   constructor(el,on){this.k=new Set();this.on=on;this.touch=false;this.tx=null;this.t={st:0,slide:false,brake:false};this.hop=0;this.fire=0;const MAP={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',Space:'j',ShiftLeft:'s',ShiftRight:'s',KeyE:'s'};
-    addEventListener('keydown',e=>{const m=MAP[e.code];if(m){if(e.target.closest?.('button')&&e.code==='Space')return;this.k.add(m);e.preventDefault()}else if(!e.repeat&&!e.metaKey&&!e.ctrlKey){const q={KeyP:'pause',Escape:'pause',KeyR:'again',KeyM:'mute',KeyC:'cam',KeyH:'hide',Enter:'go',NumpadEnter:'go'}[e.code];if(q&&!(q==='go'&&e.target.closest?.('button,li'))){on(q);if(q!=='mute')e.preventDefault()}}});
+    addEventListener('keydown',e=>{const m=MAP[e.code];if(m){if(e.target.closest?.('button')&&e.code==='Space')return;this.k.add(m);e.preventDefault()}else if(!e.repeat&&!e.metaKey&&!e.ctrlKey){const q={KeyP:'pause',Escape:'pause',KeyR:'again',KeyM:'mute',KeyC:'cam',KeyH:'hide',Enter:'go',NumpadEnter:'go'}[e.code];if(q&&!(q==='go'&&e.target.closest?.('button,li,a[href]'))){on(q);if(q!=='mute')e.preventDefault()}}});
     addEventListener('keyup',e=>{const m=MAP[e.code];if(m)this.k.delete(m)});
     const P=new Map();
     this.padKeys=new Set();

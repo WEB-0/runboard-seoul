@@ -1,4 +1,5 @@
 const messages = {
+  "GitHub 저장소 열기 (새 탭)": "Open GitHub repository in a new tab",
   "남산": "Namsan",
   "N서울타워 아래에서 내기 시작": "The race begins under N Seoul Tower",
   "후암동": "Huam-dong",
