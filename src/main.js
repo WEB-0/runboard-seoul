@@ -236,12 +236,15 @@ const tick=()=>new Promise(f=>setTimeout(f,0));
   if(Q.has('s')){start(0);setTimeout(()=>{jump(s,1.6,16,ROLL);S.hold=0;S.gi=GATES.filter(g=>g<s).length;tr.clear();C.intro=0;C.new=1;W.dirty=1;sh.n=0},500)}})().catch(e=>{console.error(e);fail(en?'Loading failed. Please reload.':'불러오지 못했습니다. 새로 고침해 주세요. ('+e.message+')')});
 
 // ---------- 단추와 글쇠
-const mute=()=>{snd.mute(snd.on);$('snd').textContent=translate(snd.on?'소리 끄기':'소리 켜기');ui.note(snd.on?'소리를 켰습니다':'소리를 껐습니다','','',800)};
+const syncSoundLabel=()=>{$('snd').textContent=translate(snd.on?'소리 끄기':'소리 켜기')};
+snd.mute(keep('muted')===true);
+syncSoundLabel();
+const mute=()=>{snd.mute(snd.on);keep('muted',!snd.on);syncSoundLabel();ui.note(snd.on?'소리를 켰습니다':'소리를 껐습니다','','',800)};
 $('lang').onclick=()=>{
   if(starting)return;
   language(true);
   ui.li.forEach((li,i)=>li.textContent=translate(STOPS[i][0]));
-  $('snd').textContent=translate(snd.on?'소리 끄기':'소리 켜기');
+  syncSoundLabel();
   shop();
   C.new=1;
 };

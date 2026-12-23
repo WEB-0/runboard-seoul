@@ -15,6 +15,8 @@ async function test() {
     const github = page.locator('#github');
     assert.equal(await github.getAttribute('href'), 'https://github.com/WEB-0/runboard-seoul');
     assert.equal(await github.getAttribute('target'), '_blank');
+    await page.keyboard.press('m');
+    assert.equal(await page.evaluate(() => G.snd.on), false);
     await page.tap('#lang');
     assert.equal(await github.getAttribute('aria-label'), 'Open GitHub repository in a new tab');
     assert.equal(await page.innerText('#go'), 'Start race');
@@ -29,6 +31,8 @@ async function test() {
     assert.deepEqual(await page.evaluate(() => G.bag), bag);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await ready();
+    assert.equal(await page.evaluate(() => G.snd.on), false);
+    assert.equal(await page.locator('#snd').textContent(), 'Unmute');
     assert.equal(await page.title(), 'Runboard Seoul');
     for (const [width, height] of [[320,568],[844,390],[390,844]]) {
       await page.setViewportSize({ width, height });
@@ -49,6 +53,8 @@ async function test() {
     await page.waitForSelector('#stops li:last-child.on');
     await page.tap('#pz');
     assert.equal(await page.innerText('#resume'), 'Resume');
+    await page.tap('#snd');
+    assert.equal(await page.evaluate(() => G.snd.on), true);
     await page.tap('#home');
     await page.tap('#lang');
     assert.equal(await page.innerText('#go'), '경주 시작');
@@ -75,6 +81,7 @@ async function test() {
     assert.deepEqual(await page.evaluate(() => G.bag), {
       board: 'dan', has: ['pine', 'dan'], hae: [], nyang: 0
     });
+    assert.equal(await page.evaluate(() => G.snd.on), true);
     assert.deepEqual(errors, []);
     console.log('Lobby, demo, language persistence and touch controls passed');
   } finally {
