@@ -37,6 +37,12 @@ const assert = require('node:assert/strict');
     await page.click('#home');
     await page.waitForSelector('#go');
     assert.ok(await page.locator('#stops [tabindex="0"]').count()>1);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.click('#preview');
+    await page.evaluate(()=>{G.C.shake=1});
+    await page.waitForFunction(()=>G.C.shake===0,null,{timeout:4000});
+    await page.click('#back');
+    await page.emulateMedia({reducedMotion:'no-preference'});
     // NEXT
     assert.deepEqual(errors, []);
     console.log('Passed');
