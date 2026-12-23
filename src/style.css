@@ -170,7 +170,13 @@ h1{container-type:inline-size}
   background:linear-gradient(0deg,#070e1bf7,transparent 30%),linear-gradient(90deg,#080e1de8,transparent 71%);
 }
 #lobby nav,.route,#back{position:fixed;top:calc(var(--t) + clamp(14px,4vh,48px));right:max(5vw,var(--r));display:flex;gap:8px;pointer-events:auto}
-#lobby button,#back{padding:0 18px;background:#080e1dcc;border:1px solid #fff6e656;border-radius:24px;font-weight:700;font-size:15px;line-height:42px}
+#lobby button,#github,#back{padding:0 18px;background:#080e1dcc;border:1px solid #fff6e656;border-radius:24px;font-weight:700;font-size:15px;line-height:42px}
+#github{display:flex;align-items:center;justify-content:center;gap:9px;color:white;text-decoration:none;font:600 14px system-ui}
+#github:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+@media(max-width:960px){
+  #github{width:44px;height:44px;padding:0}
+  #github span{display:none}
+}
 #back{display:none}
 .route{left:max(5vw,var(--l));right:auto;align-items:center;gap:14px;height:44px;font:900 12px Arial;letter-spacing:.2em;text-shadow:var(--sh)}
 .route:before{content:"";width:30px;height:20px;transform:skew(-15deg);background:repeating-linear-gradient(90deg,var(--gold) 0 6px,transparent 6px 10px)}
@@ -185,7 +191,7 @@ h1{container-type:inline-size}
 #go:after{content:"";width:1em;height:.7em;background:currentColor;clip-path:polygon(0 0,30% 0,56% 50%,30% 100%,0 100%,26% 50%,0 0,44% 0,74% 0,100% 50%,74% 100%,44% 100%,70% 50%,44% 0)}
 #preview{display:flex;align-items:center;gap:.7em;font-size:clamp(15px,1.35vw,20px);border:1px solid #fff7;background:#0b1323ab}
 #preview:before{content:"";border:6px solid transparent;border-left:10px solid currentColor;border-right:none}
-#preview:hover,#lobby button:hover,#back:hover{background:#243145}
+#preview:hover,#lobby button:hover,#github:hover,#back:hover{background:#243145}
 #go:hover{background:#ffdb78}
 #shop{margin:auto;background:#101928;color:var(--ink);width:min(92vw,530px);border:1px solid #fff4;padding:24px;border-radius:18px}
 #shop::backdrop{background:#020714ad}
