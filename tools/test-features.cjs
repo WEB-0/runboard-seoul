@@ -53,6 +53,15 @@ const assert = require('node:assert/strict');
     assert.equal(await page.getAttribute('#stops li:nth-child(2)','title'),null);
     await page.click('#lang');
     assert.match(await page.getAttribute('#stops li:first-child','aria-label'),/Best 1:00.0/);
+    await page.setViewportSize({width:320,height:568});
+    await page.click('#preview');
+    assert.equal(await page.innerText('#demoGo'),'Start race');
+    const go=await page.locator('#demoGo').boundingBox();
+    assert.ok(go.x+go.width<(await page.locator('#back').boundingBox()).x);
+    await page.click('#demoGo');
+    await page.waitForFunction(()=>G.S.mode==='ride',null,{timeout:5000});
+    assert.equal(await page.evaluate(()=>G.S.from),0);
+    assert.ok(!await visible('#demoGo'));
     // NEXT
     assert.deepEqual(errors, []);
     console.log('Passed');

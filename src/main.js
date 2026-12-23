@@ -302,6 +302,11 @@ function preview(active){
 }
 $('preview').onclick=()=>{if(!starting)preview(true)};
 $('back').onclick=()=>preview(false);
+$('demoGo').onclick=()=>{
+  if(!previewUntil||starting)return;
+  preview(false);
+  start(0);
+};
 const key=k=>{
   if(starting||$('shop').open)return;
   if(previewUntil){if(k==='pause'||k==='go')preview(false);return}
