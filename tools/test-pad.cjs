@@ -61,6 +61,7 @@ async function test() {
     await pad.locator('[data-key=u]').tap();
     assert.equal(await page.evaluate(() => taps[0][0] && taps[1][1]), true);
     await touch('touchStart', await point('l', 1));
+    await page.keyboard.down('ArrowLeft');
     await page.keyboard.press('Escape');
     await pad.waitFor({ state: 'hidden' });
     await touch('touchEnd');
@@ -74,7 +75,12 @@ async function test() {
     }
     await page.keyboard.press('c');
     assert.equal(await camera.textContent(), '시점 2 / 3');
+    await page.keyboard.down('ArrowRight');
     await page.tap('#resume');
+    await page.keyboard.up('ArrowRight');
+    await page.keyboard.down('ArrowLeft'); // 반복 입력
+    assert.deepEqual(await controls(), [0, false, false]);
+    await page.keyboard.up('ArrowLeft');
     assert.deepEqual(await controls(), [0, false, false]);
     assert.equal(await pad.locator('.pressed').count(), 0);
     await page.keyboard.press('h');
