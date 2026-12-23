@@ -52,6 +52,29 @@ async function test() {
     await page.tap('#home');
     await page.tap('#lang');
     assert.equal(await page.innerText('#go'), '경주 시작');
+    // A removed board ID must not prevent the lobby from opening.
+    await page.evaluate(() => {
+      localStorage.setItem('dokkaebi.board', '"retired"');
+      localStorage.setItem('dokkaebi.has', '["pine","dan","dan","retired"]');
+      localStorage.setItem('dokkaebi.hae', '[1,1,-1,99,"3"]');
+      localStorage.setItem('dokkaebi.nyang', '125');
+    });
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.waitForFunction(() => window.G?.bag);
+    assert.deepEqual(await page.evaluate(() => G.bag), {
+      board: 'pine', has: ['pine', 'dan'], hae: [1], nyang: 125
+    });
+    await ready();
+    await page.evaluate(() => {
+      localStorage.setItem('dokkaebi.board', '"dan"');
+      localStorage.setItem('dokkaebi.hae', '{}');
+      localStorage.setItem('dokkaebi.nyang', '"bad"');
+    });
+    await page.reload({waitUntil:'domcontentloaded'});
+    await ready();
+    assert.deepEqual(await page.evaluate(() => G.bag), {
+      board: 'dan', has: ['pine', 'dan'], hae: [], nyang: 0
+    });
     assert.deepEqual(errors, []);
     console.log('Lobby, demo, language persistence and touch controls passed');
   } finally {

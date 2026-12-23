@@ -42,7 +42,13 @@ const alive=()=>rv.filter(q=>!q.out),NAME=q=>translate(GOBLINS[q.i].name);
 const S={mode:'load',from:0,time:0,pts:0,mul:1,ch:0,slide:0,near:0,falls:0,top:0,seg:0,fade:0,cut:null,slow:0,card:0,T:0,n:0,den:0,shot:0,shotT:0,auto:Q.has('auto'),fin:0,boom:0,fire:0,hold:0,gi:0,rank:1,rc:0,ru:0,coins:0,roofs:0,turns:0,poofs:0,out:false};
 const keep=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('dokkaebi.'+k));localStorage.setItem('dokkaebi.'+k,JSON.stringify(v))}catch(e){return null}};
 // 모은 엽전, 가진 판, 찾은 해치는 이 브라우저에 남는다
-const bag={nyang:keep('nyang')||0,has:keep('has')||['pine'],board:keep('board')||'pine',hae:keep('hae')||[]},B0=()=>BOARDS.find(b=>b.id===bag.board)||BOARDS[0];let sel=bag.board;
+function loadBag(){
+  const coins=keep('nyang'),owned=keep('has'),selected=keep('board'),found=keep('hae');
+  const has=BOARDS.filter(b=>b.id==='pine'||(Array.isArray(owned)&&owned.includes(b.id))).map(b=>b.id);
+  const hae=Array.isArray(found)?[...new Set(found.filter(i=>Number.isInteger(i)&&i>=0&&i<HAECHI.length))]:[];
+  return {nyang:Number.isSafeInteger(coins)&&coins>=0?coins:0,has,board:has.includes(selected)?selected:'pine',hae};
+}
+const bag=loadBag(),B0=()=>BOARDS.find(b=>b.id===bag.board)||BOARDS[0];let sel=bag.board;
 const shop=()=>ui.shop(BOARDS,{nyang:bag.nyang,has:bag.has,sel,hae:bag.hae.length});
 // 화면을 잠깐 어둡게 했다가 바꾼다
 const cut=(fn,t=.2)=>{S.cut=fn;S.ft=t};
