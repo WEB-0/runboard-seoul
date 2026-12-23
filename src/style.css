@@ -254,3 +254,10 @@ html:lang(en) body:not(.home) #stops li.on{left:50%!important}
 
 #demoGo{display:none}
 body.preview #demoGo{display:block;position:fixed;z-index:10;pointer-events:auto;left:max(5vw,var(--l));top:calc(var(--t) + clamp(14px,4vh,48px));padding:0 16px;background:var(--gold);color:#101928;border-radius:24px;font:bold 15px/44px sans-serif}
+
+body.tap.pad-right #pad{flex-direction:row-reverse}
+@media(max-height:420px){
+ #pause{overflow-y:auto;justify-content:safe center;padding-block:10px}
+ #pause h2{font-size:26px}
+ #pause button{flex-shrink:0;min-height:40px;padding-block:4px}
+}
