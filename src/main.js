@@ -127,11 +127,16 @@ const show=dt=>{const L=W.lotte.position,far=S.T-S.fin;at(LEN,q);
 // ---------- 장면 바꾸기
 const place3=(s,gaps,v)=>rv.forEach((q,i)=>{const g=gaps[i];if(!g){q.out=true;q.r.visible=false;return}q.out=false;q.r.visible=true;q.reset(Math.max(1,s+g[0]),g[1],v+(g[0]>0?1:0));Object.assign(q,{cheer:0,say:'',sayT:0,cd:6+i*3+Math.random()*4,lidT:12+i*5+Math.random()*6,past:0,ahead:g[0]>0})});
 const jump=(s,u,v,gaps)=>{me.reset(s,u,v);me.cheer=0;place3(s,gaps,v);tr.clear();skid.last.clear();C.new=1;C.y=0;S.slow=0;W.dirty=1;sh.n=0;lamp.clear();th.back(s)};
-const title=()=>{cut(()=>{S.mode='title';S.out=false;me.ai=true;S.shot=0;S.shotT=0;fw.clear();S.jet=.25;S.jn=0;th.reset(0,bag.hae);sel=bag.board;me.r.board(sel);const q=SHOTS[0];jump(q[0],2,18,q[6]);ui.mode('title');shop()})};
+// A scenery cut can be interrupted, but a chosen starting section must survive the fade.
+let starting=false;
+const title=()=>{if(starting)return;cut(()=>{S.mode='title';S.out=false;me.ai=true;S.shot=0;S.shotT=0;fw.clear();S.jet=.25;S.jn=0;th.reset(0,bag.hae);sel=bag.board;me.r.board(sel);const q=SHOTS[0];jump(q[0],2,18,q[6]);ui.mode('title');shop()})};
 const GRID=[[3.2,-2.0],[6.4,1.7],[9.6,-1.5]],ROLL=[[24,2.4],[13,-1.6],[-9,2.6]];
-const start=(i,back)=>{snd.start();cv.focus({preventScroll:true});S.from=i;S.at=i;cut(()=>{Object.assign(S,{mode:'ride',time:0,pts:0,mul:1,ch:0,slide:0,near:0,falls:0,top:0,seg:0,fin:0,boom:0,hint:0,fire:bag.board==='gold'?3:1,hold:0,out:false,rc:0,ru:0,coins:0,roofs:0,turns:0,poofs:0,found:0,zap:null,win:false,res:null,rl:null,said:0,perf:0});sel=bag.board;me.r.board(sel);me.leap=bag.board==='jagae'?1.16:1;me.ai=false;th.reset(0,bag.hae);const s=STOPS[i][2];S.gi=GATES.filter(g=>g<s+4).length;const n=3-S.gi;if(i===0){jump(4,1.7,0,GRID);C.intro=1;S.hold=3.3;S.beat=3}else jump(s,1.6,16,ROLL.slice(0,n));let k=0;PLACES.forEach((p,j)=>{if(p[0]<=me.s+34)k=j+1});S.card=k;fw.clear();S.jet=.25;S.jn=0;
+const start=(i,back)=>{
+  if(starting)return;
+  starting=true;
+  snd.start();cv.focus({preventScroll:true});S.from=i;S.at=i;cut(()=>{starting=false;Object.assign(S,{mode:'ride',time:0,pts:0,mul:1,ch:0,slide:0,near:0,falls:0,top:0,seg:0,fin:0,boom:0,hint:0,fire:bag.board==='gold'?3:1,hold:0,out:false,rc:0,ru:0,coins:0,roofs:0,turns:0,poofs:0,found:0,zap:null,win:false,res:null,rl:null,said:0,perf:0});sel=bag.board;me.r.board(sel);me.leap=bag.board==='jagae'?1.16:1;me.ai=false;th.reset(0,bag.hae);const s=STOPS[i][2];S.gi=GATES.filter(g=>g<s+4).length;const n=3-S.gi;if(i===0){jump(4,1.7,0,GRID);C.intro=1;S.hold=3.3;S.beat=3}else jump(s,1.6,16,ROLL.slice(0,n));let k=0;PLACES.forEach((p,j)=>{if(p[0]<=me.s+34)k=j+1});S.card=k;fw.clear();S.jet=.25;S.jn=0;
   if(back){C.intro=0;S.hold=0;const{s,u,gaps,...o}=back;Object.assign(S,o);jump(s,u,12,gaps);S.card=PLACES.filter(p=>p[0]<=s).length;S.hint=HINTS.length}S.rank=1+alive().filter(q=>q.s>me.s).length;ui.last.r=0;ui.mode('ride');S.pc=PLACES[Math.max(0,k-1)];if(back)pause(true);else if(i)setTimeout(()=>{if(S.mode==='ride')ui.card(S.pc,me.s)},400)},.24)};
-const pause=b=>{if(b&&S.mode==='ride'){S.mode='pause';ui.mode('pause');snd.pause(true)}else if(!b&&S.mode==='pause'){S.mode='ride';ui.mode('ride');snd.pause(false);cv.focus({preventScroll:true})}};
+const pause=b=>{if(starting)return;if(b&&S.mode==='ride'){S.mode='pause';ui.mode('pause');snd.pause(true)}else if(!b&&S.mode==='pause'){S.mode='ride';ui.mode('ride');snd.pause(false);cv.focus({preventScroll:true})}};
 // 지금 자리에서 가장 가까운 앞 구간
 const here=()=>{let k=S.from;STOPS.forEach((q,i)=>{if(me.s>=q[2]-6)k=Math.max(k,i)});return k};
 const sums=(t0)=>[['걸린 시간',mmss(S.time),t0],['주운 엽전',S.coins+'닢'],['지붕 딛기',S.roofs+'번'],['공중돌기',S.turns+'바퀴'],['스친 차',S.near+'대'],['엽전이 된 차',S.poofs+'대'],['넘어진 횟수',S.falls+'번'],['가장 빨랐을 때',Math.round(S.top*3.6)+' km/h'],['번 엽전',won(S.pts)+'냥']].filter(q=>!/^0[가-힣]/.test(q[1])).map(q=>q.filter(v=>v!==undefined&&v!==''));
@@ -227,13 +232,14 @@ const tick=()=>new Promise(f=>setTimeout(f,0));
 // ---------- 단추와 글쇠
 const mute=()=>{snd.mute(snd.on);$('snd').textContent=translate(snd.on?'소리 끄기':'소리 켜기');ui.note(snd.on?'소리를 켰습니다':'소리를 껐습니다','','',800)};
 $('lang').onclick=()=>{
+  if(starting)return;
   language(true);
   ui.li.forEach((li,i)=>li.textContent=translate(STOPS[i][0]));
   $('snd').textContent=translate(snd.on?'소리 끄기':'소리 켜기');
   shop();
   C.new=1;
 };
-$('garage').onclick=()=>$('shop').showModal();
+$('garage').onclick=()=>{if(!starting)$('shop').showModal()};
 $('close').onclick=()=>$('shop').close();
 
 // Keep the title simulation running so a preview never earns coins or changes race progress.
@@ -247,10 +253,10 @@ function preview(active){
     $('back').focus();
   }else $('preview').focus();
 }
-$('preview').onclick=()=>preview(true);
+$('preview').onclick=()=>{if(!starting)preview(true)};
 $('back').onclick=()=>preview(false);
 const key=k=>{
-  if($('shop').open)return;
+  if(starting||$('shop').open)return;
   if(previewUntil){if(k==='pause'||k==='go')preview(false);return}
   if(k==='mute')mute();else if(k==='pause')pause(S.mode==='ride');else if(k==='again'){if(S.mode!=='title'){snd.pause(false);start(S.mode==='end'?S.at:here())}}else if(k==='cam'){C.view=(C.view+1)%VIEWS.length}else if(k==='hide')document.body.classList.toggle('clean');else if(k==='go'){if(S.mode==='title')start(0);else if(S.mode==='pause')pause(false);else if(S.mode==='end')start(S.at)}};
 ui.onstop=i=>start(i);$('go').onclick=()=>start(0);$('pz').onclick=()=>pause(true);$('resume').onclick=()=>{snd.start();pause(false)};$('again').onclick=()=>{snd.pause(false);start(here())};$('re').onclick=()=>start(S.at);$('r0').onclick=()=>start(0);
