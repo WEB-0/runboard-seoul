@@ -43,6 +43,16 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(()=>G.C.shake===0,null,{timeout:4000});
     await page.click('#back');
     await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.evaluate(()=>{
+      localStorage.setItem('dokkaebi.best0','59.99');
+      localStorage.setItem('dokkaebi.best1','-1');
+    });
+    await page.reload();
+    await page.waitForFunction(()=>window.G?.ready);
+    assert.equal(await page.getAttribute('#stops li:first-child','title'),'최고 기록 1분 00.0초');
+    assert.equal(await page.getAttribute('#stops li:nth-child(2)','title'),null);
+    await page.click('#lang');
+    assert.match(await page.getAttribute('#stops li:first-child','aria-label'),/Best 1:00.0/);
     // NEXT
     assert.deepEqual(errors, []);
     console.log('Passed');
