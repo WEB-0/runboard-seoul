@@ -171,12 +171,8 @@ h1{container-type:inline-size}
 }
 #lobby nav,.route,#back{position:fixed;top:calc(var(--t) + clamp(14px,4vh,48px));right:max(5vw,var(--r));display:flex;gap:8px;pointer-events:auto}
 #lobby button,#github,#back{padding:0 18px;background:#080e1dcc;border:1px solid #fff6e656;border-radius:24px;font-weight:700;font-size:15px;line-height:42px}
-#github{display:flex;align-items:center;justify-content:center;gap:9px;color:white;text-decoration:none;font:600 14px system-ui}
+#github{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;color:white}
 #github:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
-@media(max-width:960px){
-  #github{width:44px;height:44px;padding:0}
-  #github span{display:none}
-}
 #back{display:none}
 .route{left:max(5vw,var(--l));right:auto;align-items:center;gap:14px;height:44px;font:900 12px Arial;letter-spacing:.2em;text-shadow:var(--sh)}
 .route:before{content:"";width:30px;height:20px;transform:skew(-15deg);background:repeating-linear-gradient(90deg,var(--gold) 0 6px,transparent 6px 10px)}
