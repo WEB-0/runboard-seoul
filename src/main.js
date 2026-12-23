@@ -262,4 +262,6 @@ const key=k=>{
 ui.onstop=i=>start(i);$('go').onclick=()=>start(0);$('pz').onclick=()=>pause(true);$('resume').onclick=()=>{snd.start();pause(false)};$('again').onclick=()=>{snd.pause(false);start(here())};$('re').onclick=()=>start(S.at);$('r0').onclick=()=>start(0);
 ui.onboard=id=>{sel=id;me.r.board(id);if(bag.has.includes(id)){bag.board=id;keep('board',id)}shop()};$('buy').onclick=()=>{const b=BOARDS.find(b=>b.id===sel);if(!b||bag.has.includes(b.id)||bag.nyang<b.cost)return;bag.nyang-=b.cost;bag.has.push(b.id);bag.board=b.id;keep('nyang',bag.nyang);keep('has',bag.has);keep('board',b.id);snd.start();snd.haechi();shop()};
 $('home').onclick=$('eho').onclick=()=>{snd.pause(false);title()};$('snd').onclick=mute;
+// 다른 창으로 옮겼을 때도 탭은 보이는 상태일 수 있다. 복귀 후에는 직접 이어 달린다.
+window.addEventListener('blur',()=>pause(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);snd.hide(true)}else{snd.hide(false);last=performance.now()}});
