@@ -12,6 +12,13 @@ async function test() {
     await page.goto(process.argv[2] || 'http://localhost:5178/', { waitUntil: 'domcontentloaded' });
     await ready();
     assert.equal(await page.innerText('#go'), '경주 시작');
+    const stops=page.locator('#stops li');
+    await stops.first().focus();
+    for(const [key,index] of [['ArrowLeft',0],['ArrowRight',1],['End',await stops.count()-1],['Home',0]]){
+      await page.keyboard.press(key);
+      assert.ok(await stops.nth(index).evaluate(el=>el===document.activeElement));
+      assert.ok(await page.isVisible('#go'));
+    }
     const github = page.locator('#github');
     assert.equal(await github.getAttribute('href'), 'https://github.com/WEB-0/runboard-seoul');
     assert.equal(await github.getAttribute('target'), '_blank');
