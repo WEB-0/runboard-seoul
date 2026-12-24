@@ -15,7 +15,17 @@ export const mmss=t=>{
 };
 export const won=n=>Math.round(n).toLocaleString('ko-KR');
 export class UI{
-  constructor(){this.b=document.body;this.spd=$('spd').firstElementChild;this.pts=$('pts').querySelector('b');this.mul=$('mul');this.t={};this.fi=[...$('fire').querySelectorAll('i')];this.ch=$('chain').firstElementChild;const ol=$('stops');STOPS.forEach((s,i)=>{const li=document.createElement('li');li.textContent=tr(s[0]);li.style.left=(i===STOPS.length-1?100:s[1]/FINISH*100)+'%';li.tabIndex=0;li.setAttribute('role','button');const go=()=>{if(this.b.classList.contains('home'))this.onstop?.(i)};li.onclick=go;li.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.isComposing){
+  constructor(){this.b=document.body;this.spd=$('spd').firstElementChild;this.pts=$('pts').querySelector('b');this.mul=$('mul');this.t={};this.fi=[...$('fire').querySelectorAll('i')];this.ch=$('chain').firstElementChild;const ol=$('stops');STOPS.forEach((s,i)=>{const li=document.createElement('li');li.textContent=tr(s[0]);li.style.left=(i===STOPS.length-1?100:s[1]/FINISH*100)+'%';li.tabIndex=0;li.setAttribute('role','button');const go=()=>{if(this.b.classList.contains('home'))this.onstop?.(i)};li.onclick=go;li.onkeydown=e=>{
+    if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing)return;
+    if(this.b.classList.contains('home')&&!e.shiftKey){
+      const last=this.li.length-1;
+      const index={ArrowLeft:Math.max(0,i-1),ArrowRight:Math.min(last,i+1),Home:0,End:last}[e.key];
+      if(Number.isInteger(index)){
+        e.preventDefault();e.stopPropagation();
+        this.li[index].focus({preventScroll:true});return;
+      }
+    }
+    if(e.key==='Enter'||e.key===' '){
     e.preventDefault();e.stopPropagation();if(!e.repeat)go()
   }};ol.append(li)});this.li=[...ol.children];this.last={}}
   load(p,m){
