@@ -138,13 +138,19 @@ export class Input{
     };
     this.resetControls=()=>{heldCodes.clear();this.k.clear();this.resetTouch()};
     addEventListener('blur',this.resetControls);
-    el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;this.touch=true;document.body.classList.add('tap');el.setPointerCapture?.(e.pointerId);const left=e.clientX<innerWidth*.5,p={x:e.clientX,y:e.clientY,left};P.set(e.pointerId,p);if(!left)p.w=setTimeout(()=>{if(P.has(e.pointerId)&&!p.done)this.t.slide=true},110);e.preventDefault()});
-    el.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;if(p.left){const w=Math.min(110,innerWidth*.17);this.t.st=clamp((e.clientX-p.x)/w,-1,1);if(e.clientX-p.x>w*1.25)p.x=e.clientX-w*1.25;if(p.x-e.clientX>w*1.25)p.x=e.clientX+w*1.25}else if(!p.done&&p.y-e.clientY>30){p.done=1;this.t.slide=false;this.hop=.14}else if(!p.done&&e.clientY-p.y>40){p.done=1;this.t.brake=true;this.t.slide=false}});
+    el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;this.touch=true;document.body.classList.add('tap');el.setPointerCapture?.(e.pointerId);
+      // Keep the role chosen at touch-down even when a finger crosses the middle.
+      const rightPad=document.body.classList.contains('pad-right');
+      const steering=(e.clientX>=innerWidth*.5)===rightPad;
+      const p={x:e.clientX,y:e.clientY,steering};
+      P.set(e.pointerId,p);
+      if(!steering)p.w=setTimeout(()=>{if(P.has(e.pointerId)&&!p.done)this.t.slide=true},110);e.preventDefault()});
+    el.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;if(p.steering){const w=Math.min(110,innerWidth*.17);this.t.st=clamp((e.clientX-p.x)/w,-1,1);if(e.clientX-p.x>w*1.25)p.x=e.clientX-w*1.25;if(p.x-e.clientX>w*1.25)p.x=e.clientX+w*1.25}else if(!p.done&&p.y-e.clientY>30){p.done=1;this.t.slide=false;this.hop=.14}else if(!p.done&&e.clientY-p.y>40){p.done=1;this.t.brake=true;this.t.slide=false}});
     const release=e=>{
       const p=P.get(e.pointerId);
       if(!p)return;
       P.delete(e.pointerId);
-      if(p.left){this.t.st=0;return}
+      if(p.steering){this.t.st=0;return}
       clearTimeout(p.w);
       // 브라우저가 터치를 취소하거나 캡처를 잃은 경우는 탭이 아니다.
       if(e.type==='pointerup'&&!p.done&&!this.t.slide)this.hop=.14;
