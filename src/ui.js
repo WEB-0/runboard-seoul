@@ -155,10 +155,18 @@ export class Input{
     el.addEventListener('contextmenu',e=>e.preventDefault());if(matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0){document.body.classList.add('tap');this.touch=true}}
   down(key){return this.k.has(key)||this.padKeys.has(key)}
   // 한 걸음마다 읽는다. 웅크리기는 크게 꺾지 않는 동안 저절로 된다
+  gamepads(){
+    try{return navigator.getGamepads?.()||[]}
+    catch(e){if(e.name==='SecurityError')return [];throw e}
+  }
+  // The simulation stops on pause and drives itself on the title screen.
+  pollStart(active){
+    const held=this.gamepads().some(g=>g?.mapping==='standard'&&g.buttons[9]?.pressed);
+    if(active&&held&&!this.gs)this.on('padStart');
+    this.gs=held;
+  }
   read(dt=.016){const t=this.t;let st=Number(this.down('r'))-Number(this.down('l')),rush=this.down('u'),brake=this.down('d'),slide=this.down('s'),jump=this.down('j');if(!st&&t.st)st=t.st;slide=slide||t.slide;brake=brake||t.brake;if(this.hop>0){this.hop-=dt;jump=true}if(this.fire>0){this.fire-=dt;rush=true}
-    const gp=navigator.getGamepads?.()||[];
-    let startHeld=false;
-    for(const g of gp){
+    for(const g of this.gamepads()){
       if(!g)continue;
       const b=i=>!!g.buttons[i]?.pressed, x=g.axes[0]??0;
       if(g.mapping==='standard'){
@@ -171,9 +179,6 @@ export class Input{
       if(b(6)||g.axes[1]>.6)brake=true;
       if(b(1)||b(5))slide=true;
       if(b(0))jump=true;
-      if(b(9))startHeld=true;
     }
-    if(startHeld&&!this.gs)this.on('go');
-    this.gs=startHeld;
     return{steer:st,tuck:!brake&&!slide&&Math.abs(st)<.35,brake,slide,jump,rush}}
 }

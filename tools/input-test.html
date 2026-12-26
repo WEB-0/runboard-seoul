@@ -10,20 +10,31 @@ const failures = [];
 // 합성 이벤트에는 실제 포인터 캡처가 없으므로 EventTarget으로 경주 화면을 대신한다.
 const surface = new EventTarget();
 let starts = 0;
-const input = new Input(surface, action => { if(action==='go') starts++; });
+const input = new Input(surface, action => { if(action==='padStart') starts++; });
 const padWith = (...keys) => ({mapping:'standard', axes:[], buttons:Array.from({length:16},(_,i)=>({pressed:keys.includes(i)}))});
 let pads = [padWith(9,12,14),padWith()];
 Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>pads});
+input.pollStart(true);
 const left=input.read();
 check(left.steer===-1 && left.rush,'십자키 왼쪽과 위');
-input.read();
+input.pollStart(true);
 check(starts===1,'두 번째 패드가 있어도 시작은 한 번만 실행');
 pads=[padWith(13,15)];
+input.pollStart(true);
 const right=input.read();
 check(right.steer===1 && right.brake,'십자키 오른쪽과 아래');
 pads=[padWith(9)];
-input.read();
+input.pollStart(true);
 check(starts===2,'시작 키를 다시 누르면 실행');
+pads=[];
+input.pollStart(true);
+pads=[null,padWith(9)];
+input.pollStart(false);
+input.pollStart(true);
+check(starts===2,'창을 옮긴 동안 누른 시작 키는 무시');
+Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>{throw new DOMException('', 'SecurityError')}});
+input.pollStart(true);
+check(input.read().steer===0,'게임패드 접근이 차단된 경우에도 주행 가능');
 delete navigator.getGamepads;
 function touch(type, id = 1, x = 0.8, y = 20) {
   surface.dispatchEvent(new PointerEvent(type, {
