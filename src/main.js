@@ -290,7 +290,32 @@ $('lang').onclick=()=>{
   shop();
   C.new=1;
 };
-$('garage').onclick=()=>{if(!starting)$('shop').showModal()};
+const focusBoard=()=>$('boards').querySelector('.on button')?.focus();
+$('garage').onclick=()=>{
+  if(starting)return;
+  $('shop').showModal();
+  focusBoard();
+};
+// 방향키로는 초점만 옮깁니다. 보드 변경과 구매는 각 단추에서 따로 실행합니다.
+$('boards').addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.isComposing||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+  const buttons=[...$('boards').querySelectorAll('button')];
+  const i=buttons.indexOf(event.target);
+  if(i<0)return;
+  // 두 열로 배치한 목록의 행 경계를 넘지 않습니다.
+  let next;
+  switch(event.key){
+    case 'ArrowLeft': next=i-i%2;break;
+    case 'ArrowRight': next=i-i%2+1;break;
+    case 'ArrowUp': next=i-2;break;
+    case 'ArrowDown': next=i+2;break;
+    case 'Home': next=0;break;
+    case 'End': next=buttons.length-1;break;
+    default: return;
+  }
+  event.preventDefault();
+  buttons[next]?.focus();
+});
 $('close').onclick=()=>$('shop').close();
 $('shop').addEventListener('close',()=>{
   if(sel===bag.board)return;
@@ -322,7 +347,7 @@ const key=k=>{
   if(previewUntil){if(k==='pause'||k==='go')preview(false);return}
   if(k==='mute')mute();else if(k==='pause')pause(S.mode==='ride');else if(k==='again'){if(S.mode!=='title'){snd.pause(false);start(S.mode==='end'?S.at:here())}}else if(k==='cam'){nextCamera()}else if(k==='hide'&&S.mode==='ride')document.body.classList.toggle('clean');else if(k==='go'){if(S.mode==='title')start(0);else if(S.mode==='pause')pause(false);else if(S.mode==='end')start(S.at)}};
 ui.onstop=i=>start(i);$('go').onclick=()=>start(0);$('pz').onclick=()=>pause(true);$('resume').onclick=()=>{snd.start();pause(false)};$('again').onclick=()=>{snd.pause(false);start(here())};$('re').onclick=()=>start(S.at);$('r0').onclick=()=>start(0);
-ui.onboard=id=>{sel=id;me.r.board(id);if(bag.has.includes(id)){bag.board=id;keep('board',id)}shop()};$('buy').onclick=()=>{const b=BOARDS.find(b=>b.id===sel);if(!b||bag.has.includes(b.id)||bag.nyang<b.cost)return;bag.nyang-=b.cost;bag.has.push(b.id);bag.board=b.id;keep('nyang',bag.nyang);keep('has',bag.has);keep('board',b.id);snd.start();snd.haechi();shop()};
+ui.onboard=id=>{sel=id;me.r.board(id);if(bag.has.includes(id)){bag.board=id;keep('board',id)}shop()};$('buy').onclick=()=>{const b=BOARDS.find(b=>b.id===sel);if(!b||bag.has.includes(b.id)||bag.nyang<b.cost)return;bag.nyang-=b.cost;bag.has.push(b.id);bag.board=b.id;keep('nyang',bag.nyang);keep('has',bag.has);keep('board',b.id);snd.start();snd.haechi();shop();focusBoard()};
 $('home').onclick=$('eho').onclick=()=>{snd.pause(false);title()};$('snd').onclick=mute;
 // 다른 창으로 옮겼을 때도 탭은 보이는 상태일 수 있다. 복귀 후에는 직접 이어 달린다.
 window.addEventListener('blur',()=>pause(true));

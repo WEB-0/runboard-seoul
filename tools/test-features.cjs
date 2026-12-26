@@ -15,7 +15,16 @@ const assert = require('node:assert/strict');
     await page.goto(process.argv[2] || 'http://127.0.0.1:18381/');
     await page.waitForFunction(()=>window.G?.ready);
     await page.click('#garage');
-    await page.focus('#boards li:nth-child(2) button');
+    const boards=page.locator('#boards button');
+    const boardFocused=index=>boards.nth(index).evaluate(el=>el===document.activeElement);
+    assert.ok(await boardFocused(0));
+    for(const [key,index] of [['ArrowUp',0],['ArrowRight',1],['ArrowRight',1],['ArrowDown',3],
+                              ['ArrowLeft',2],['ArrowLeft',2],['ArrowUp',0],['End',3],['Home',0],
+                              ['Shift+ArrowRight',0],['ArrowRight',1]]){
+      await press(key);
+      assert.ok(await boardFocused(index),key);
+      assert.equal(await boards.first().getAttribute('aria-pressed'),'true');
+    }
     await press('Enter');
     assert.equal(await page.locator('#boards button[aria-pressed=true]:focus').count(),1);
     await press('Tab');
@@ -84,7 +93,22 @@ const assert = require('node:assert/strict');
     await page.reload();
     await page.waitForFunction(()=>window.G?.ready);
     assert.ok(await page.evaluate(()=>document.body.classList.contains('pad-right')));
-    // NEXT
+    // Only this isolated browser context has the coins for a purchase.
+    await page.evaluate(()=>{ G.bag.nyang=50000; });
+    await page.click('#garage');
+    await press('ArrowRight');
+    await press('Enter');
+    assert.equal(await page.evaluate(()=>G.bag.board),'pine');
+    assert.equal(await page.evaluate(()=>G.bag.nyang),50000);
+    await page.focus('#buy');
+    await press('Enter');
+    assert.ok(await boardFocused(1));
+    assert.equal(await page.evaluate(()=>G.bag.board),'dan');
+    assert.equal(await page.evaluate(()=>G.bag.nyang),0);
+    await press('Escape');
+    await page.waitForSelector('#shop',{state:'hidden'});
+    await page.click('#garage');
+    assert.ok(await boardFocused(1));
     assert.deepEqual(errors, []);
     console.log('Passed');
   } finally { await browser.close(); }
