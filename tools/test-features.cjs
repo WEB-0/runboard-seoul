@@ -109,6 +109,28 @@ const assert = require('node:assert/strict');
     await page.waitForSelector('#shop',{state:'hidden'});
     await page.click('#garage');
     assert.ok(await boardFocused(1));
+    await page.evaluate(()=>{
+      window.startDown=false;
+      Object.defineProperty(navigator,'getGamepads',{value:()=>[null,{
+        mapping:'standard', axes:[], buttons:{9:{pressed:window.startDown}}
+      }]});
+    });
+    const startButton=down=>page.evaluate(async value=>{
+      window.startDown=value;
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
+    },down);
+    await startButton(true);
+    await press('Escape');
+    await page.waitForSelector('#shop',{state:'hidden'});
+    await startButton(false);
+    assert.equal(await page.evaluate(()=>G.S.mode),'title');
+    for(const mode of ['ride','pause','ride']){
+      await startButton(true);
+      await page.waitForFunction(expected=>G.S.mode===expected,mode,{timeout:5000});
+      await startButton(true);
+      assert.equal(await page.evaluate(()=>G.S.mode),mode);
+      await startButton(false);
+    }
     assert.deepEqual(errors, []);
     console.log('Passed');
   } finally { await browser.close(); }

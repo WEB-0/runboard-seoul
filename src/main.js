@@ -234,7 +234,7 @@ const wq=V(),blaze=(q,c,dt)=>{const b=q.r.base;if(!b||q.down>0||!q.r.visible)ret
 
 // ---------- 화면 한 장
 let last=performance.now();const fd=V(),ndc=V();
-const frame=now=>{requestAnimationFrame(frame);const rd=Math.min(.1,(now-last)/1000);last=now;if(document.hidden)return;S.n++;adapt(rd);let dt=Math.min(.05,rd);if(S.mode==='pause')dt=0;if(S.slow>0){S.slow-=dt;dt*=.34}
+const frame=now=>{requestAnimationFrame(frame);const rd=Math.min(.1,(now-last)/1000);last=now;if(document.hidden)return;inp.pollStart(document.hasFocus());S.n++;adapt(rd);let dt=Math.min(.05,rd);if(S.mode==='pause')dt=0;if(S.slow>0){S.slow-=dt;dt*=.34}
   if(S.cut){S.fade-=rd/S.ft;if(S.fade<=0){S.fade=0;const f=S.cut;S.cut=null;f()}}else if(S.fade<1)S.fade=Math.min(1,S.fade+rd/.42);
   S.T+=dt;U.uTime.value+=dt;if(S.mode==='title'){if(previewUntil&&now>=previewUntil)preview(false);S.shotT+=dt;if(S.shotT>SHOTS[S.shot][1]&&!S.cut)cut(()=>{S.shot=(S.shot+1)%SHOTS.length;S.shotT=0;const q=SHOTS[S.shot];jump(q[0],q[2]==='back'?1.9:2.1,18,q[6])},.24)}
   sim(dt);if(me.down>0&&me.down<.24&&!S.dip){S.dip=1;ui.shade(true)}else if(S.dip&&me.down<=0){S.dip=0;C.new=1;ui.shade(false);skid.last.clear()}
@@ -344,6 +344,7 @@ $('demoGo').onclick=()=>{
 };
 const key=k=>{
   if(starting||$('shop').open)return;
+  if(k==='padStart')k=S.mode==='ride'?'pause':'go';
   if(previewUntil){if(k==='pause'||k==='go')preview(false);return}
   if(k==='mute')mute();else if(k==='pause')pause(S.mode==='ride');else if(k==='again'){if(S.mode!=='title'){snd.pause(false);start(S.mode==='end'?S.at:here())}}else if(k==='cam'){nextCamera()}else if(k==='hide'&&S.mode==='ride')document.body.classList.toggle('clean');else if(k==='go'){if(S.mode==='title')start(0);else if(S.mode==='pause')pause(false);else if(S.mode==='end')start(S.at)}};
 ui.onstop=i=>start(i);$('go').onclick=()=>start(0);$('pz').onclick=()=>pause(true);$('resume').onclick=()=>{snd.start();pause(false)};$('again').onclick=()=>{snd.pause(false);start(here())};$('re').onclick=()=>start(S.at);$('r0').onclick=()=>start(0);
